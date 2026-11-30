@@ -7,8 +7,11 @@ const MaintenanceMode = () => {
         {/* Logo */}
         <div className="mb-8">
           <img
-            src="/Images/rocketrylogo.jpg"
+            src="/Images/rocketrylogo.webp"
             alt="UofG Rocketry Club Logo"
+            width="96"
+            height="96"
+            decoding="async"
             className="h-24 w-24 object-contain mx-auto mb-4"
           />
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">Under Maintenance</h1>

@@ -7,8 +7,30 @@ export default function Subsystems({ items }) {
   const stageRef = useRef(null)
   const [status, setStatus] = useState('loading')
   const [active, setActive] = useState(null)
+  const [shouldMount, setShouldMount] = useState(false)
+
+  // Defer mounting the second WebGL context until the visitor scrolls close to this section.
+  useEffect(() => {
+    if (shouldMount) return
+    const stage = stageRef.current
+    if (!stage || typeof IntersectionObserver === 'undefined') {
+      setShouldMount(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setShouldMount(true)
+        observer.disconnect()
+      },
+      { rootMargin: '500px' }
+    )
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [shouldMount])
 
   useEffect(() => {
+    if (!shouldMount) return
     let cancelled = false
     let release
     import('./satCutawayScene')
@@ -24,7 +46,7 @@ export default function Subsystems({ items }) {
       cancelled = true
       release?.()
     }
-  }, [])
+  }, [shouldMount])
 
   return (
     <div className="systems-layout">

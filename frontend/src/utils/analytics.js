@@ -1,9 +1,12 @@
 // Google Analytics initialization and tracking utilities
 
-export const initGA = measurementId => {
-  if (!measurementId) return
+let initialized = false
 
-  // Load Google Analytics script
+export const initGA = measurementId => {
+  if (!measurementId || initialized) return
+  initialized = true
+
+  // Load Google Analytics script only once analytics consent is granted.
   const script1 = document.createElement('script')
   script1.async = true
   script1.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
@@ -17,9 +20,8 @@ export const initGA = measurementId => {
   window.gtag = gtag
   gtag('js', new Date())
 
-  // Default to denied until user consents
   gtag('consent', 'default', {
-    analytics_storage: 'denied'
+    analytics_storage: 'granted'
   })
 
   gtag('config', measurementId, {

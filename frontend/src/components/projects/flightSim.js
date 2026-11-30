@@ -129,11 +129,16 @@ function simulate() {
   return { samples, events, maxMach, maxSpeed }
 }
 
-export const flight = simulate()
+let cachedFlight
+
+export function getFlight() {
+  if (!cachedFlight) cachedFlight = simulate()
+  return cachedFlight
+}
 
 // Linear interpolation of the samples at time t.
 export function sampleAt(t) {
-  const { samples } = flight
+  const { samples } = getFlight()
   if (t <= samples[0].t) return samples[0]
   let lo = 0
   let hi = samples.length - 1

@@ -16,6 +16,7 @@ export default function Hangar() {
   const hostRef = useRef(null)
   const [status, setStatus] = useState('loading')
   const [current, setCurrent] = useState(0)
+  const [shouldMount, setShouldMount] = useState(false)
 
   useSectionProgress('hangar', ({ p }) => {
     setCurrent(
@@ -27,7 +28,28 @@ export default function Hangar() {
     )
   })
 
+  // Defer downloading Three.js + building the 3D scene until the visitor scrolls near the hangar.
   useEffect(() => {
+    if (shouldMount) return
+    const section = sectionRef.current
+    if (!section || typeof IntersectionObserver === 'undefined') {
+      setShouldMount(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setShouldMount(true)
+        observer.disconnect()
+      },
+      { rootMargin: '500px' }
+    )
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [sectionRef, shouldMount])
+
+  useEffect(() => {
+    if (!shouldMount) return
     let cancelled = false
     let release
     import('./hangarScene')
@@ -43,7 +65,7 @@ export default function Hangar() {
       cancelled = true
       release?.()
     }
-  }, [])
+  }, [shouldMount])
 
   // Jump to the middle of a station's hold
   const go = index => {

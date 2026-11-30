@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../content/site'
+import { shouldSkipAutoVideo } from '../utils/device'
 
 export default function Hero() {
   const sceneRef = useRef(null)
   const videoRef = useRef(null)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState(() => shouldSkipAutoVideo())
+  const [videoSrc] = useState(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches) {
+      return '/Videos/launch-scrub-mobile.mp4'
+    }
+    return '/Videos/launch-scrub.mp4'
+  })
 
   useEffect(() => {
     const scene = sceneRef.current
@@ -88,29 +95,17 @@ export default function Hero() {
       <div className="launch-stage">
         <div className="launch-stars" aria-hidden="true" />
         <div className="launch-visual" aria-hidden="true">
-          <img src="/Images/launch-scroll.jpg" alt="" fetchpriority="high" />
+          <img src="/Images/launch-scroll.webp" alt="" fetchpriority="high" decoding="async" />
           {animated && (
             <video
               ref={videoRef}
-              poster="/Images/launch-scroll.jpg"
+              src={videoSrc}
+              poster="/Images/launch-scroll.webp"
               muted
               playsInline
               preload="auto"
-              onError={event => {
-                if (event.target === event.currentTarget) setFailed(true)
-              }}
-            >
-              <source
-                src="/Videos/launch-scrub-mobile.mp4"
-                type="video/mp4"
-                media="(max-width: 760px)"
-              />
-              <source
-                src="/Videos/launch-scrub.mp4"
-                type="video/mp4"
-                onError={() => setFailed(true)}
-              />
-            </video>
+              onError={() => setFailed(true)}
+            />
           )}
         </div>
         <div className="hero-copy">

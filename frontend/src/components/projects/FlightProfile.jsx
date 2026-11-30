@@ -1,15 +1,12 @@
 import { useState } from 'react'
 import { useSectionProgress } from './scrollStory'
-import { flight, sampleAt } from './flightSim'
+import { getFlight, sampleAt } from './flightSim'
 
 // Altitude and speed against time from the flight sim. Scrolling plays the climb first,
 // then zooms the time axis out to show the whole (much longer) trip back down.
 const BOX = { left: 82, right: 918, top: 34, bottom: 470 }
 const MAX_ALTITUDE = 10000
 const MAX_MACH = 2.5
-const { events, samples, maxMach } = flight
-const T_APOGEE = events.apogee.t
-const T_LAND = events.landing.t
 const PHASES = {
   boost: 'Motor burning',
   coast: 'Coasting up',
@@ -18,34 +15,48 @@ const PHASES = {
   landed: 'Landed!'
 }
 const round = (value, step) => Math.round(value / step) * step
-const EVENTS = [
-  {
-    t: 0,
-    title: 'Liftoff',
-    text: `Off the rail at about ${round(events.railExit.velocity * 3.6, 10)} km/h`
-  },
-  { t: events.mach1.t, title: 'Mach 1', text: `Supersonic just ${events.mach1.t.toFixed(1)} s in` },
-  {
-    t: events.burnout.t,
-    title: 'Burnout',
-    text: `The motor's done after ${events.burnout.t.toFixed(1)} s. Top speed: Mach ${maxMach.toFixed(1)}`
-  },
-  {
-    t: T_APOGEE,
-    title: 'Apogee',
-    text: `Tops out at ${(events.apogee.altitude / 1000).toFixed(1)} km (about ${round(events.apogee.altitude * 3.28084, 100).toLocaleString()} ft) and the drogue comes out`
-  },
-  { t: events.main.t, title: 'Main chute', text: 'The big chute opens at 457 m (1,500 ft)' },
-  {
-    t: T_LAND,
-    title: 'Touchdown',
-    text: `Back on the ground about ${Math.round((T_LAND / 60) * 2) / 2} minutes after launch`
-  }
-]
+
+let cachedMeta
+function getProfileMeta() {
+  if (cachedMeta) return cachedMeta
+  const { events, samples, maxMach } = getFlight()
+  const T_APOGEE = events.apogee.t
+  const T_LAND = events.landing.t
+  const EVENTS = [
+    {
+      t: 0,
+      title: 'Liftoff',
+      text: `Off the rail at about ${round(events.railExit.velocity * 3.6, 10)} km/h`
+    },
+    {
+      t: events.mach1.t,
+      title: 'Mach 1',
+      text: `Supersonic just ${events.mach1.t.toFixed(1)} s in`
+    },
+    {
+      t: events.burnout.t,
+      title: 'Burnout',
+      text: `The motor's done after ${events.burnout.t.toFixed(1)} s. Top speed: Mach ${maxMach.toFixed(1)}`
+    },
+    {
+      t: T_APOGEE,
+      title: 'Apogee',
+      text: `Tops out at ${(events.apogee.altitude / 1000).toFixed(1)} km (about ${round(events.apogee.altitude * 3.28084, 100).toLocaleString()} ft) and the drogue comes out`
+    },
+    { t: events.main.t, title: 'Main chute', text: 'The big chute opens at 457 m (1,500 ft)' },
+    {
+      t: T_LAND,
+      title: 'Touchdown',
+      text: `Back on the ground about ${Math.round((T_LAND / 60) * 2) / 2} minutes after launch`
+    }
+  ]
+  cachedMeta = { events, samples, maxMach, T_APOGEE, T_LAND, EVENTS }
+  return cachedMeta
+}
 const clamp01 = value => (value < 0 ? 0 : value > 1 ? 1 : value)
 const ease = t => t * t * (3 - 2 * t)
 
-function timeline(q) {
+function timeline(q, T_APOGEE, T_LAND) {
   if (q < 0.5) return { now: T_APOGEE * (q / 0.5) ** 1.6, span: T_APOGEE * 1.1 }
   if (q < 0.62)
     return {
@@ -63,7 +74,8 @@ export default function FlightProfile({ section }) {
   const [q, setQ] = useState(0)
   useSectionProgress(section, ({ p }) => setQ(clamp01((p - 0.06) / 0.88)))
 
-  const { now, span } = timeline(q)
+  const { events, samples, maxMach, T_APOGEE, T_LAND, EVENTS } = getProfileMeta()
+  const { now, span } = timeline(q, T_APOGEE, T_LAND)
   const x = t => BOX.left + ((BOX.right - BOX.left) * t) / span
   const yAlt = altitude => BOX.bottom - ((BOX.bottom - BOX.top) * altitude) / MAX_ALTITUDE
   const yMach = mach => BOX.bottom - ((BOX.bottom - BOX.top) * mach) / MAX_MACH

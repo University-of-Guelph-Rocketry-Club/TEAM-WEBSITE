@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { events, photoSrc } from '../content/gallery'
+import { isSlowConnection } from '../utils/device'
 
 // Full-screen viewer. Arrow keys and swipes move between photos, Escape (or the backdrop) closes.
 function Lightbox({ photos, index, onClose, onMove }) {
@@ -23,10 +24,12 @@ function Lightbox({ photos, index, onClose, onMove }) {
     }
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
-    // Warm up the neighbours so the next click doesn't wait on the network.
-    ;[index + 1, index - 1].forEach(i => {
-      if (photos[i]) new Image().src = photoSrc(photos[i].src)
-    })
+    // Warm up the neighbours on fast connections so the next click doesn't wait on the network.
+    if (!isSlowConnection()) {
+      for (const i of [index + 1, index - 1]) {
+        if (photos[i]) new Image().src = photoSrc(photos[i].src)
+      }
+    }
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
@@ -119,7 +122,13 @@ function GalleryIndex() {
           return (
             <Link key={event.slug} to={`/gallery/${event.slug}`} className="gallery-cover">
               <span className="gallery-cover-photo">
-                <img src={photoSrc(`${event.slug}/${event.hero}`)} alt="" />
+                <img
+                  src={photoSrc(`${event.slug}/${event.hero}`, true)}
+                  srcSet={`${photoSrc(`${event.slug}/${event.hero}`, true)} 720w, ${photoSrc(`${event.slug}/${event.hero}`)} 1600w`}
+                  sizes="(max-width: 760px) 100vw, 560px"
+                  alt=""
+                  decoding="async"
+                />
               </span>
               <span className="gallery-cover-copy">
                 <span className="gallery-cover-title">{event.title}</span>
@@ -157,9 +166,12 @@ function EventPage({ event }) {
       <section className="gallery-hero" aria-labelledby="gallery-title">
         <img
           className="gallery-hero-photo"
-          src={photoSrc(`${event.slug}/${event.hero}`)}
+          src={photoSrc(`${event.slug}/${event.hero}`, true)}
+          srcSet={`${photoSrc(`${event.slug}/${event.hero}`, true)} 720w, ${photoSrc(`${event.slug}/${event.hero}`)} 1600w`}
+          sizes="100vw"
           alt=""
           fetchpriority="high"
+          decoding="async"
         />
         <div className="wrap gallery-hero-copy">
           <Link className="gallery-back" to="/gallery">
