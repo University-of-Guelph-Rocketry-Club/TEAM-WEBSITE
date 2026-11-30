@@ -781,7 +781,7 @@ const ChatbotPanel = ({
             ) : messages.length === 0 ? (
               <div className="text-center text-gray-500 py-8">
                 <p className="text-sm">
-                  Hi! Ask me about the UofG Rocketry Club, our projects, or how to join!
+                  Hey! Ask me anything about Guelph Rocketry, our builds, or how to jump in!
                 </p>
               </div>
             ) : (

@@ -113,7 +113,7 @@ function GalleryIndex() {
     <div className="club-page gallery-page">
       <section className="wrap gallery-index-head">
         <h1>Where we’ve been</h1>
-        <p>Photos from our trips, newest first</p>
+        <p>Rockets, road trips, and late-night build weeks, newest first</p>
       </section>
       <section className="wrap gallery-covers" aria-label="Events">
         {events.map(event => {
@@ -250,7 +250,7 @@ function EventPage({ event }) {
       <section className="gallery-next">
         <div className="wrap">
           <h2>Want in on the next one?</h2>
-          <p>Come build with us, and get yourself in these photos</p>
+          <p>Come build with us, and get yourself in the next album!</p>
           <div className="gallery-next-actions">
             <Link className="club-button gold" to="/join">
               Join the club

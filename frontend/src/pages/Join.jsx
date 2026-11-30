@@ -15,7 +15,7 @@ export default function Join() {
         </h1>
         <p>
           Never built a rocket? Come build your first one with us! Students from every University of
-          Guelph program can join
+          Guelph program are welcome, zero experience needed
         </p>
       </section>
 
@@ -34,7 +34,7 @@ export default function Join() {
           ))}
         </div>
         <p className="departments-note">
-          Not sure which team to join? Come to a meeting and see what catches your interest, or{' '}
+          Can’t pick just one subteam? Drop by a meeting, poke around the lab, or{' '}
           <a href={`mailto:${site.email}`}>ask us a question</a>
         </p>
       </section>

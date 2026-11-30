@@ -22,7 +22,7 @@ export default function Home() {
           </div>
           <p>{sponsor.homeText}</p>
           <Link className="text-link" to="/sponsors">
-            Support the club
+            Sponsor the team
           </Link>
         </section>
       )}

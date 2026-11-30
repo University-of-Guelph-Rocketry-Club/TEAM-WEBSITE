@@ -4,9 +4,9 @@ export const sponsors = [
   {
     name: 'SOLIDWORKS',
     headline: '40 licenses for the club',
-    text: 'The SOLIDWORKS Sponsorship for Student Teams program provides 40 licenses, including Flow Simulation, for work on our liquid engine and competition rocket',
+    text: 'The SOLIDWORKS Sponsorship for Student Teams program hooks us up with 40 licenses, including Flow Simulation, powering our liquid engine and competition rocket designs',
     homeText:
-      'Design and simulation tools provided through the SOLIDWORKS Sponsorship for Student Teams program'
+      '40 CAD and Flow Simulation licenses powering our rocket and liquid engine builds through the SOLIDWORKS Sponsorship for Student Teams program'
   }
 ]
 
@@ -14,22 +14,22 @@ export const sponsors = [
 export const sponsorNeeds = [
   {
     item: 'Motors and propellant',
-    text: 'Every test flight burns through a motor, and the big one for competition isn’t cheap'
+    text: 'Every test flight burns through a motor, and the big N-class kick for competition isn’t cheap'
   },
   {
     item: 'Composites and metal',
-    text: 'Fibreglass, carbon fibre and aluminium for the airframe, fins and the CubeSat frame'
+    text: 'Fibreglass, carbon fibre, and machined aluminium for the airframe, fins, and 3U CubeSat chassis'
   },
   {
     item: 'Electronics',
-    text: 'Flight computers, radios, sensors and getting our own PCBs made'
+    text: 'Custom PCBs, STM32 flight computers, sensors, and long-range LoRa radios'
   },
   {
     item: 'Test stand hardware',
-    text: 'Valves, sensors and plumbing so we can fire the liquid engine safely on the ground'
+    text: 'Valves, sensors, and high-pressure plumbing so we can hot-fire the liquid engine safely on the ground'
   },
   {
     item: 'Getting to Launch Canada',
-    text: 'Travel, launch fees and shipping a rocket across the province'
+    text: 'Road-trip vans, launch fees, and hauling a supersonic rocket up to Timmins'
   }
 ]

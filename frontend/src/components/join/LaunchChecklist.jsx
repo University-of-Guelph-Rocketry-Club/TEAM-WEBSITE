@@ -46,7 +46,9 @@ export default function LaunchChecklist() {
         <div className="checklist-head">
           <h2 id="checklist-title">Your launch checklist</h2>
           <p className="checklist-status" aria-live="polite">
-            {go ? 'All go! See you at the next meeting' : `${count} of ${STEPS.length} go`}
+            {go
+              ? 'All switches green! Ready for liftoff, see you at the next meeting'
+              : `${count} of ${STEPS.length} systems go`}
           </p>
         </div>
         <ol className="checklist-steps">

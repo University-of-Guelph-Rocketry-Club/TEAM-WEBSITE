@@ -25,12 +25,13 @@ export default function ProjectsSignpost() {
       <Link to="/projects" className="signpost-link wrap">
         <span className="signpost-copy">
           <span id="signpost-title" className="signpost-title">
-            There’s way more on the projects page
+            Want to see inside the rocket?
           </span>
           <span className="signpost-text">
-            Take our rocket apart, watch a whole flight play out and follow our CubeSat into orbit
+            Pull the rocket apart in 3D, ride along on a Mach 2.2 flight sim, and follow our CubeSat
+            into orbit!
           </span>
-          <span className="signpost-cta">See our projects</span>
+          <span className="signpost-cta">Jump into the projects</span>
         </span>
         <svg className="signpost-arrow" viewBox="0 0 320 200" aria-hidden="true">
           <path

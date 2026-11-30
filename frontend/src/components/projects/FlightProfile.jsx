@@ -26,28 +26,32 @@ function getProfileMeta() {
     {
       t: 0,
       title: 'Liftoff',
-      text: `Off the rail at about ${round(events.railExit.velocity * 3.6, 10)} km/h`
+      text: `Off the rail at about ${round(events.railExit.velocity * 3.6, 10)} km/h and climbing fast`
     },
     {
       t: events.mach1.t,
       title: 'Mach 1',
-      text: `Supersonic just ${events.mach1.t.toFixed(1)} s in`
+      text: `Supersonic just ${events.mach1.t.toFixed(1)} s after ignition!`
     },
     {
       t: events.burnout.t,
       title: 'Burnout',
-      text: `The motor's done after ${events.burnout.t.toFixed(1)} s. Top speed: Mach ${maxMach.toFixed(1)}`
+      text: `Motor’s spent after ${events.burnout.t.toFixed(1)} s, peaking at Mach ${maxMach.toFixed(1)}`
     },
     {
       t: T_APOGEE,
       title: 'Apogee',
-      text: `Tops out at ${(events.apogee.altitude / 1000).toFixed(1)} km (about ${round(events.apogee.altitude * 3.28084, 100).toLocaleString()} ft) and the drogue comes out`
+      text: `Tops out at ${(events.apogee.altitude / 1000).toFixed(1)} km (about ${round(events.apogee.altitude * 3.28084, 100).toLocaleString()} ft), then pop goes the drogue chute`
     },
-    { t: events.main.t, title: 'Main chute', text: 'The big chute opens at 457 m (1,500 ft)' },
+    {
+      t: events.main.t,
+      title: 'Main chute',
+      text: 'The big parachute opens at 457 m (1,500 ft) for a gentle ride down'
+    },
     {
       t: T_LAND,
       title: 'Touchdown',
-      text: `Back on the ground about ${Math.round((T_LAND / 60) * 2) / 2} minutes after launch`
+      text: `Safe back on the ground about ${Math.round((T_LAND / 60) * 2) / 2} minutes after liftoff`
     }
   ]
   cachedMeta = { events, samples, maxMach, T_APOGEE, T_LAND, EVENTS }

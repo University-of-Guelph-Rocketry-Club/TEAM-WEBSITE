@@ -34,8 +34,8 @@ function NameOnRocket() {
       <div className="wrap sponsor-hero-copy">
         <h1>Put your name on a rocket!</h1>
         <p>
-          Type your company’s name and see how it’d look on ours. Your support buys parts and tools
-          and gets our rocket to competition
+          Type your company’s name below and preview it right on our airframe! Your backing puts
+          real parts in students’ hands and gets our rocket onto the launch pad
         </p>
         <form className="sponsor-try" onSubmit={event => event.preventDefault()}>
           <label htmlFor="sponsor-name">Your company</label>
@@ -62,7 +62,7 @@ export default function Sponsors() {
       {sponsors.map((sponsor, i) => (
         <section key={sponsor.name} className="wrap sponsor-feature">
           <div>
-            {i === 0 && <p>Thanks to our sponsors!</p>}
+            {i === 0 && <p>Huge thanks to our sponsors!</p>}
             <h2>{sponsor.name}</h2>
           </div>
           <div>
@@ -90,10 +90,13 @@ export default function Sponsors() {
           <h2>Want your logo up there for real?</h2>
           <div>
             <p>
-              We’d love to hear from you! We can use materials, equipment, software, or help with
-              competition costs
+              We’d love to team up! Materials, lab gear, software licenses, or help getting our crew
+              to competition all make a massive difference
             </p>
-            <p>Email us and we’ll chat about what the team needs and how you’d like to help</p>
+            <p>
+              Shoot us an email and we’ll chat about what we’re building and how we can rep your
+              brand on the pad
+            </p>
             <a className="club-button red" href={`mailto:${site.email}`}>
               Email {site.email}
             </a>

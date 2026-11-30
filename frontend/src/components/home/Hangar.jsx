@@ -119,8 +119,8 @@ export default function Hangar() {
           </article>
         ))}
         <p className="hangar-note">
-          Everything here is to scale with everything else. The engine and test stand are an
-          example, ours are still being designed
+          Everything here is drawn to real scale next to each other. (The liquid engine and test
+          stand are an example while we finish designing ours!)
         </p>
       </div>
     </section>

@@ -13,7 +13,7 @@ export default function InterestPicker() {
     <section className="interest" aria-labelledby="interest-title">
       <div className="wrap interest-layout">
         <div>
-          <h2 id="interest-title">New to this? Come give it a go!</h2>
+          <h2 id="interest-title">Never built a rocket? Even better!</h2>
           <p className="interest-sentence">
             <span>I’m into </span>
             {interests.map(({ label }, i) => (
@@ -34,10 +34,10 @@ export default function InterestPicker() {
             </p>
           </div>
           <p className="interest-small">
-            Never done any of it before? That’s fine! Students from every Guelph program are welcome
+            Most of us hadn’t either before joining. Students from every Guelph program are welcome!
           </p>
           <Link className="club-button gold" to="/join">
-            I’m interested!
+            Count me in!
           </Link>
         </div>
         <div className="interest-print" aria-hidden="true">
