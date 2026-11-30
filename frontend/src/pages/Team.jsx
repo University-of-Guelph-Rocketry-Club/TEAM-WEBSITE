@@ -13,7 +13,7 @@ export default function Team() {
           <article key={`${person.name}-${person.role}`}>
             <div className="crew-photo">
               {person.photo ? (
-                <img src={person.photo} alt={person.name} loading="lazy" />
+                <img src={person.photo} alt={person.name} loading="lazy" decoding="async" />
               ) : (
                 <span className="crew-monogram" aria-hidden="true">
                   {person.name[0]}

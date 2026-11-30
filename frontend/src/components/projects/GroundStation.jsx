@@ -1,23 +1,16 @@
 import { useEffect, useRef } from 'react'
-import { flight, sampleAt } from './flightSim'
+import { getFlight, sampleAt } from './flightSim'
 
 // Replays the simulated flight like our ground station would show it live: auto-scaling plots,
 // flight state, link stats and the packet log. Plays the climb at 3.5x and the descent at 40x.
-const T_SLOW = flight.events.apogee.t + 4
-const T_LAND = flight.events.landing.t
 const CLIMB_RATE = 3.5
 const FALL_RATE = 40
 const HOLD = 2.5
-const LOOP = T_SLOW / CLIMB_RATE + (T_LAND - T_SLOW) / FALL_RATE + HOLD
 const STATES = { boost: 'BOOST', coast: 'COAST', drogue: 'DROGUE', main: 'MAIN', landed: 'LANDED' }
 
 const noise = i => {
   const x = Math.sin(i * 12.9898) * 43758.5453
   return (x - Math.floor(x)) * 2 - 1
-}
-const flightTime = wall => {
-  if (wall < T_SLOW / CLIMB_RATE) return wall * CLIMB_RATE
-  return Math.min(T_LAND, T_SLOW + (wall - T_SLOW / CLIMB_RATE) * FALL_RATE)
 }
 // Accelerometer reading: specific force in g (reads +1 g sitting on the pad).
 const accelerometer = s => (s.phase === 'landed' ? 1 : s.acceleration + 1)
@@ -26,6 +19,14 @@ export default function GroundStation() {
   const canvasRef = useRef(null)
 
   useEffect(() => {
+    const flight = getFlight()
+    const T_SLOW = flight.events.apogee.t + 4
+    const T_LAND = flight.events.landing.t
+    const LOOP = T_SLOW / CLIMB_RATE + (T_LAND - T_SLOW) / FALL_RATE + HOLD
+    const flightTime = wall => {
+      if (wall < T_SLOW / CLIMB_RATE) return wall * CLIMB_RATE
+      return Math.min(T_LAND, T_SLOW + (wall - T_SLOW / CLIMB_RATE) * FALL_RATE)
+    }
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches

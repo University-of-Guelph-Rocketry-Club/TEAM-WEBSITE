@@ -22,7 +22,7 @@ export default function Navbar() {
       </a>
       <div className="club-nav wrap">
         <Link to="/" className="club-brand" onClick={() => setOpen(false)}>
-          <img src="/Images/rocketrylogo.png" alt="" />
+          <img src="/Images/rocketrylogo.webp" alt="" width="53" height="63" decoding="async" />
           <span>
             Guelph Rocketry<small>University of Guelph</small>
           </span>

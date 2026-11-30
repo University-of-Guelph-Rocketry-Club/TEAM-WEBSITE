@@ -237,7 +237,7 @@ function liveries(options) {
     if (options.decal) [0.25, 0.75].forEach(u => drawDecal(ctx, u * w, options.decalText))
   })
   logo.onload = upper.paint
-  logo.src = '/Images/rocketrylogo.png'
+  logo.src = '/Images/rocketrylogo.webp'
 
   const avBay = canvasTexture(
     TEXTURE_WIDTH,

@@ -14,6 +14,10 @@ export default function Postcards() {
     // things move on their own.
     const still = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px)')
     let frame = 0
+    let overflow = 0
+    const measureOverflow = () => {
+      overflow = Math.max(0, strip.scrollWidth - section.clientWidth)
+    }
     const update = () => {
       frame = 0
       if (still.matches) {
@@ -26,22 +30,26 @@ export default function Postcards() {
       // middle 70% of that is the bit people actually look at, so the sliding happens there.
       const p = (height - rect.top) / (height + rect.height)
       const eased = Math.min(1, Math.max(0, (p - 0.15) / 0.7))
-      const overflow = Math.max(0, strip.scrollWidth - section.clientWidth)
       section.style.setProperty('--shift', `${(-eased * overflow).toFixed(1)}px`)
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
-    const observer = new ResizeObserver(schedule)
+    const onResize = () => {
+      measureOverflow()
+      schedule()
+    }
+    const observer = new ResizeObserver(onResize)
     observer.observe(strip)
+    observer.observe(section)
     window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    schedule()
+    window.addEventListener('resize', onResize)
+    onResize()
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
       window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
+      window.removeEventListener('resize', onResize)
     }
   }, [])
 

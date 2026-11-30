@@ -12,18 +12,23 @@ const clamp01 = value => (value < 0 ? 0 : value > 1 ? 1 : value)
 function measure() {
   frame = 0
   const viewport = window.innerHeight || 1
+  // Batch all layout reads first, then apply CSS variable writes to avoid layout thrashing.
+  const updates = []
   sections.forEach((state, id) => {
     const rect = state.el.getBoundingClientRect()
     const p = clamp01(-rect.top / Math.max(1, rect.height - viewport))
     const e = clamp01(1 - rect.top / viewport)
     state.visible = rect.bottom > 0 && rect.top < viewport
     if (p === state.p && e === state.e) return
+    updates.push([id, state, p, e])
+  })
+  for (const [id, state, p, e] of updates) {
     if (p !== state.p) state.el.style.setProperty('--p', p.toFixed(4))
     if (e !== state.e) state.el.style.setProperty('--e', e.toFixed(4))
     state.p = p
     state.e = e
     listeners.get(id)?.forEach(listener => listener(state))
-  })
+  }
 }
 
 export function requestMeasure() {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { initGA } from '../utils/analytics'
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(() => !localStorage.getItem('cookieConsent'))
@@ -9,7 +10,13 @@ export default function CookieConsent() {
       JSON.stringify({ necessary: true, analytics, functional: false })
     )
     localStorage.setItem('cookieConsentDate', new Date().toISOString())
-    window.gtag?.('consent', 'update', { analytics_storage: analytics ? 'granted' : 'denied' })
+    if (analytics) {
+      const gaId = import.meta.env.VITE_GA_MEASUREMENT_ID
+      if (gaId) initGA(gaId)
+      window.gtag?.('consent', 'update', { analytics_storage: 'granted' })
+    } else {
+      window.gtag?.('consent', 'update', { analytics_storage: 'denied' })
+    }
     setVisible(false)
   }
   if (!visible) return null

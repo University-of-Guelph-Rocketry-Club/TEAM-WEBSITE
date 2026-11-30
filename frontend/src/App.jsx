@@ -1,27 +1,28 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import CookieConsent from './components/CookieConsent'
-import MaintenanceMode from './components/MaintenanceMode'
 import ChatbotWidget from './components/ChatbotWidget'
 import PageLoader from './components/PageLoader'
 import { initGA, trackPageView } from './utils/analytics'
 
-// Public pages
+// Keep Home eager so `/` renders without an extra JS round-trip; lazy-load every other route.
 import Home from './pages/Home'
-import Projects from './pages/Projects'
-import Team from './pages/Team'
-import Sponsors from './pages/Sponsors'
-import Join from './pages/Join'
-import Gallery from './pages/Gallery'
-import Privacy from './pages/Privacy'
-import NotFound from './pages/NotFound'
+
+const Projects = lazy(() => import('./pages/Projects'))
+const Team = lazy(() => import('./pages/Team'))
+const Sponsors = lazy(() => import('./pages/Sponsors'))
+const Join = lazy(() => import('./pages/Join'))
+const Gallery = lazy(() => import('./pages/Gallery'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+const MaintenanceMode = lazy(() => import('./components/MaintenanceMode'))
 
 // Previously protected pages - now public
-import Dashboard from './pages/Dashboard'
-import Teams from './pages/Teams'
-import TeamDetail from './pages/TeamDetail'
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Teams = lazy(() => import('./pages/Teams'))
+const TeamDetail = lazy(() => import('./pages/TeamDetail'))
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -39,17 +40,15 @@ const ScrollToTop = () => {
 }
 
 function App() {
-  // Initialize Google Analytics
+  // Initialize Google Analytics only if the visitor has already granted analytics consent.
   useEffect(() => {
     const gaId = import.meta.env.VITE_GA_MEASUREMENT_ID
-    if (gaId) {
-      initGA(gaId)
-      try {
-        const consent = JSON.parse(localStorage.getItem('cookieConsent') || 'null')
-        if (consent?.analytics) window.gtag?.('consent', 'update', { analytics_storage: 'granted' })
-      } catch {
-        // Keep analytics disabled if saved preferences cannot be read.
-      }
+    if (!gaId) return
+    try {
+      const consent = JSON.parse(localStorage.getItem('cookieConsent') || 'null')
+      if (consent?.analytics) initGA(gaId)
+    } catch {
+      // Keep analytics disabled if saved preferences cannot be read.
     }
   }, [])
 
@@ -58,33 +57,38 @@ function App() {
 
   // If maintenance mode is on, show only the maintenance screen
   if (isMaintenanceMode) {
-    return <MaintenanceMode />
+    return (
+      <Suspense fallback={null}>
+        <MaintenanceMode />
+      </Suspense>
+    )
   }
 
   return (
     <Router>
       <ScrollToTop />
-      <PageLoader />
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <main id="main-content">
-          <Routes>
-            {/* All routes are now public */}
-            <Route path="/" element={<Home />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/team" element={<Team />} />
-            <Route path="/sponsors" element={<Sponsors />} />
-            <Route path="/join" element={<Join />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route path="/gallery/:slug" element={<Gallery />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/teams" element={<Teams />} />
-            <Route path="/teams/:id" element={<TeamDetail />} />
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              {/* All routes are now public */}
+              <Route path="/" element={<Home />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/team" element={<Team />} />
+              <Route path="/sponsors" element={<Sponsors />} />
+              <Route path="/join" element={<Join />} />
+              <Route path="/gallery" element={<Gallery />} />
+              <Route path="/gallery/:slug" element={<Gallery />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/teams" element={<Teams />} />
+              <Route path="/teams/:id" element={<TeamDetail />} />
 
-            {/* Fallback route */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+              {/* Fallback route */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </main>
         <Footer />
         <CookieConsent />
