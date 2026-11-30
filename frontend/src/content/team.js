@@ -4,7 +4,8 @@
 // /Images/. It gets cropped to a 4:5 portrait, so a photo with the face near the middle works
 // best. Leave photo out and we show the first letter of their name instead.
 
-export const teamIntro = 'Say hi to our 2025 execs and department leads'
+export const teamIntro =
+  'Say hi to our 2025 execs and leads, the crew keeping the rockets pointing up!'
 
 export const team = [
   { name: 'Julian', role: 'Club President', photo: '/Images/julian.webp' },

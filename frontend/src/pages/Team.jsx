@@ -34,8 +34,8 @@ export default function Team() {
           </h2>
           <div>
             <p>
-              See a team you’d like to join? Come say hi on Discord! Ask what’s being built and
-              where you can help
+              Spot a subteam you want in on? Hop into Discord, say hi, and ask what’s on the
+              workbench this week!
             </p>
             <a
               className="club-button red"

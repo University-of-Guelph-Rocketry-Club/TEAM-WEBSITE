@@ -52,8 +52,8 @@ export default function Projects() {
               we’re building
             </h1>
             <p className="lede">
-              A solid rocket for {site.competition} and a CubeSat we’re pitching to the Canadian
-              Space Agency. Scroll down to check them out!
+              A Mach 2.2 solid rocket for {site.competition} and a CubeSat we’re pitching to the
+              Canadian Space Agency. Keep scrolling to pull them apart!
             </p>
             <div className="story-actions">
               <a className="club-button gold" href="#competition">
@@ -65,7 +65,7 @@ export default function Projects() {
             </div>
           </Beat>
           <Beat at={[-1, 0.1]} className="scroll-hint">
-            Scroll down
+            Scroll to liftoff
           </Beat>
         </div>
       </section>
@@ -83,8 +83,8 @@ export default function Projects() {
               Our competition rocket
             </h2>
             <p>
-              This is the solid rocket we’re taking to {site.competition}, and we’re aiming for Mach
-              2.2! We build the airframe, flight computer, radio and recovery system all ourselves
+              Meet the solid rocket we’re taking to {site.competition}, gunning for Mach 2.2! We
+              build the airframe, flight computer, radio, and recovery system from scratch
             </p>
           </Beat>
           <Beat at={[0.36, 0.82]} className="beat-top">
@@ -98,10 +98,10 @@ export default function Projects() {
             </ul>
           </Beat>
           <Beat at={[0.86, 2]} className="beat-side">
-            <h3 className="giant-sm">Tested before it flies</h3>
+            <h3 className="giant-sm">Simmed, tested, then sent</h3>
             <p>
-              We design everything in SOLIDWORKS, run sims on it, then build it and test it before
-              it goes anywhere near the launch rail
+              We model every bolt in SOLIDWORKS, torture-test it in sims, and prove it on the ground
+              before it ever touches a launch rail
             </p>
           </Beat>
         </div>
@@ -120,8 +120,8 @@ export default function Projects() {
             </h2>
             <MachOdometer section="launch" />
             <p>
-              That’s more than twice the speed of sound! Everything on this rocket has to be built
-              to handle it
+              More than twice the speed of sound! At Mach 2.2, sloppy glue jobs don’t survive, so
+              every fin, fillet, and wire has to be rock solid
             </p>
           </Beat>
         </div>
@@ -169,13 +169,13 @@ export default function Projects() {
               We write our own flight software
             </h2>
             <p>
-              Our flight computer runs on an STM32 microcontroller, with sensors that keep track of
-              altitude, acceleration and position
+              Our flight computer runs on an STM32 microcontroller packed with sensors tracking
+              altitude, acceleration, and position in real time
             </p>
             <p>
-              During the flight it sends live data down over LoRa radio using MANTLE, a packet
-              format we made ourselves. Back on the ground, our ground station app plots everything
-              live and can replay the flight after
+              Mid-flight, it beams live data down over LoRa radio using MANTLE, a custom packet
+              format we invented ourselves. Back on the ground, our app plots every spike live and
+              replays the whole flight afterward
             </p>
           </div>
           <GroundStation />
@@ -196,16 +196,16 @@ export default function Projects() {
               <br />a satellite!
             </h2>
             <p className="lede">
-              We’re applying to the Canadian Space Agency’s CUBICS program, which helps student
-              teams design, build and launch their own CubeSats
+              We’re applying to the Canadian Space Agency’s CUBICS program, which gives student
+              teams a real shot at designing, building, and launching their own CubeSat into space!
             </p>
           </Beat>
           <Beat at={[0.5, 2]} className="beat-side">
             <h3 className="giant-sm">About the size of a loaf of bread</h3>
             <p>
-              It’s a 3U CubeSat, so roughly 10 × 10 × 34 cm, and it can’t weigh more than 6 kg. It
-              still needs everything a big satellite has though: power, a computer, a radio and a
-              way to point itself
+              It’s a 3U CubeSat (roughly 10 × 10 × 34 cm, under 6 kg), yet it has to squeeze in
+              everything a full-size spacecraft needs: solar power, a flight computer, a radio, and
+              a way to steer itself in zero-g
             </p>
           </Beat>
         </div>
@@ -223,8 +223,8 @@ export default function Projects() {
               Then it unfolds
             </h3>
             <p>
-              Once it’s out in space, it swings its solar panels out to soak up sunlight and unrolls
-              its radio antennas
+              Once it’s clear of the deployer in space, spring-loaded solar wings swing out to catch
+              the sun and four tape-measure antennas unroll to call home
             </p>
             <ul className="sr-only">
               <li>Solar panels: power from the sun</li>
@@ -247,28 +247,27 @@ export default function Projects() {
               Around the world every 95 minutes
             </h3>
             <p>
-              The CSA plans to launch the CubeSats it picks into orbits that go over the poles (most
-              likely sun-synchronous), around 500 to 620 km up. The orbit here is drawn to scale at
-              550 km
+              The CSA aims to drop selected CubeSats into polar sun-synchronous orbits, around 500
+              to 620 km up. That ring right there is drawn to true scale at 550 km!
             </p>
           </Beat>
           <Beat at={[0.42, 0.6]} className="beat-side">
             <h3 className="giant-sm">There’s a biology based payload on board</h3>
             <p>
-              It launches sealed up in its own chambers, and once we’re in orbit the sensors keep an
-              eye on it the whole time
+              It rides up sealed inside its own insulated chambers, and once we hit orbit, onboard
+              sensors watch every change around the clock
             </p>
-            <p>We’re still working out the details with our profs, so stay tuned!</p>
+            <p>We’re finalizing the exact experiment with our profs right now, so stay tuned!</p>
           </Beat>
           <Beat at={[0.64, 2]} className="beat-side">
             <h3 className="giant-sm">Talking to it from Guelph</h3>
             <p>
-              We can only talk to it while it’s inside that circle around Guelph, which is up to
-              about 8 minutes per pass. That’s when we send commands up and pull data down over UHF
+              We only get a signal while it passes inside that circle over Guelph, up to about 8
+              minutes per pass! That’s our window to beam up commands and pull down science over UHF
               radio
             </p>
             <p className="fine">
-              The satellite is drawn way bigger than real life so you can actually see it
+              Yes, the satellite is drawn ridiculously oversized here so you can actually spot it
             </p>
           </Beat>
         </div>
@@ -318,8 +317,8 @@ export default function Projects() {
               it with us!
             </h2>
             <p className="lede">
-              Never done any of this before? That’s totally fine! We need people for structures,
-              electronics, software, biology, radio, business and outreach
+              Never touched a soldering iron or CAD before? Totally fine! We need folks for
+              structures, electronics, software, biology, radio, business, and outreach
             </p>
             <div className="story-actions">
               <Link className="club-button gold" to="/join">
@@ -338,8 +337,8 @@ export default function Projects() {
           <article id="propulsion" className="engine-card">
             <h3>Also in the works: a liquid engine</h3>
             <p>
-              We want to fire an engine we designed ourselves! The work starts with engine design
-              and fluid simulation, plus a test stand for running it on the ground
+              We want to light up a liquid rocket engine we designed from scratch! Right now we’re
+              tackling chamber design, flow sims, and the ground test stand to run hot-fires safely
             </p>
           </article>
         </div>

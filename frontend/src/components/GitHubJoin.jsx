@@ -12,7 +12,7 @@ const messages = {
   member: u => ({ ok: true, text: `@${u} is already in the org. You're all set.` }),
   badcode: () => ({
     ok: false,
-    text: "That join code isn't right. Check the Discord for the current one."
+    text: 'Hmm, that join code didn’t work. Check Discord for the latest one!'
   }),
   expired: () => ({ ok: false, text: 'Sign-in timed out or was cancelled. Please try again.' }),
   error: () => ({

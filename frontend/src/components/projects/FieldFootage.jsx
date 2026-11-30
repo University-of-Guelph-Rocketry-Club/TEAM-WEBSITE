@@ -58,7 +58,7 @@ export default function FieldFootage({ section }) {
         <h2 id="field-title" className="giant">
           This one’s ours!
         </h2>
-        <p>Real footage from one of our club launches. Keep scrolling to send it up</p>
+        <p>Real footage from one of our club launches. Keep scrolling to send it skyward!</p>
       </div>
       <div className="field-frame">
         <img src="/Images/projects-launch-poster.webp" alt="" loading="lazy" decoding="async" />

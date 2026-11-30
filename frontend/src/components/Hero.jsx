@@ -117,19 +117,20 @@ export default function Hero() {
             satellites
           </h1>
           <p className="hero-description">
-            We’re a student club at the University of Guelph, getting ready for {site.competition}.
-            Anyone in any program can join
+            University of Guelph’s student rocketry club! We’re building a Mach 2.2 rocket for{' '}
+            {site.competition}, a CubeSat for orbit, and our own liquid engine. Any major, zero
+            experience needed
           </p>
           <div className="hero-actions">
             <Link className="club-button gold" to="/join">
               Join the club
             </Link>
             <Link className="hero-project-link" to="/projects">
-              See our projects
+              Check out the builds
             </Link>
           </div>
         </div>
-        <p className="launch-footage-caption">Footage from one of our launches</p>
+        <p className="launch-footage-caption">Yes, that’s actually our rocket</p>
         <div className="launch-progress" aria-hidden="true">
           <span />
         </div>

@@ -7,21 +7,21 @@ export const hangarProjects = [
   {
     name: 'Rocket',
     title: 'Competition rocket',
-    text: `We’re heading for ${site.competition} with a rocket designed and built by our team. The goal? Mach 2.2!`,
+    text: `Our ticket to ${site.competition}: a solid rocket we design, lay up, wire, and launch ourselves. Target speed: Mach 2.2!`,
     link: '/projects#competition',
-    linkText: 'Check out the rocket'
+    linkText: 'Take it apart'
   },
   {
     name: 'CubeSat',
     title: 'CubeSat',
-    text: 'Build a satellite with us! Help with the spacecraft structure, electronics, or onboard computing',
+    text: 'Yep, we’re pitching a real 3U CubeSat to the Canadian Space Agency! Help us pack a whole spacecraft (and a bio experiment) into the size of a loaf of bread',
     link: '/projects#cubesat',
-    linkText: 'Check out the CubeSat'
+    linkText: 'See it unfold'
   },
   {
     name: 'Engine',
     title: 'Liquid engine',
-    text: 'Let’s get this engine firing! We’re designing the liquid engine and its ground test stand'
+    text: 'Solid motors are fun, so naturally we want to build a liquid rocket engine too! Right now we’re designing the chamber, plumbing, and the test stand to hot-fire it on the ground'
   }
 ]
 
@@ -33,36 +33,36 @@ export const interests = [
     label: 'writing code',
     photo: 'cubesat-conference-2026/booth-2',
     team: 'Software',
-    text: 'Flight software, the ground station, flight sims and even this website'
+    text: 'Flight computers, live ground station plots, physics sims, and even the website you’re scrolling right now'
   },
   {
     label: 'circuits',
     photo: 'launch-canada-2026/avionics-table',
     team: 'Avionics',
-    text: 'Flight computers, sensors, radios and designing our own PCBs'
+    text: 'Custom PCBs, tiny sensors, LoRa radios, and making sure nothing catches fire that isn’t supposed to'
   },
   {
     label: 'building stuff',
     photo: 'launch-canada-2026/aft-end',
     team: 'Rocketry',
-    text: 'Airframes, fins, parachutes, the motor and the liquid engine'
+    text: 'Carbon fibre airframes, razor-straight fins, parachutes, motors, and a literal liquid rocket engine'
   },
   {
     label: 'biology',
     photo: 'cubesat-conference-2026/booth',
     team: 'the CubeSat team',
-    text: 'There’s a biology based payload going up on the CubeSat (yes, really)'
+    text: 'We’re putting a biology based experiment inside a satellite and sending it to orbit (yes, really!)'
   },
   {
     label: 'money stuff',
     photo: 'launch-canada-2026/sponsor-decal',
     team: 'Finance',
-    text: 'Sponsors, budgets and getting the whole team to competition'
+    text: 'Rockets aren’t cheap! You’ll pitch sponsors, run the budget, and get the whole crew up to Timmins for competition'
   },
   {
     label: 'social media',
     photo: 'launch-canada-2026/gopro',
     team: 'Outreach',
-    text: 'Running our Instagram and LinkedIn, taking photos at launches and telling everyone what we’re up to'
+    text: 'Run our Instagram and LinkedIn, film launches up close, and show campus why rocketry is the coolest club here'
   }
 ]
