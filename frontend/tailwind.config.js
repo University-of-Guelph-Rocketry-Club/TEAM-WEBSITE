@@ -4,27 +4,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        // The club's night-sky navy, so Tailwind-styled bits (the chat widget) match the rest of
-        // the site.
         primary: {
-          50: '#eef2f8',
-          100: '#dbe3ef',
-          200: '#b9c6da',
-          500: '#2c3c54',
-          600: '#14223a',
-          700: '#0b1729',
-          800: '#060e1c',
-          900: '#060e1c'
+          50: '#f7f3e9',
+          100: '#ece5d6',
+          200: '#cdc8bc',
+          500: '#da342b',
+          600: '#ac231f',
+          700: '#141411',
+          800: '#141411',
+          900: '#141411'
         },
         rocket: {
-          red: '#dc2626',
-          gold: '#fbbf24',
-          dark: '#1f2937'
+          red: '#da342b',
+          oxblood: '#ac231f',
+          gold: '#ffc735',
+          ink: '#141411',
+          paper: '#f7f3e9',
+          cream: '#fffcf4'
         }
       },
       fontFamily: {
-        display: ['Inter', 'system-ui', 'sans-serif'],
-        poppins: ['Poppins', 'sans-serif']
+        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Barlow Condensed"', 'Impact', 'sans-serif'],
+        hand: ['Caveat', 'cursive']
       }
     }
   },

@@ -2,20 +2,83 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141411" />
+    <meta
+      name="description"
+      content="University of Guelph Rocketry Club — student-built Mach 2.2 rocket for Launch Canada 2027, proposed 3U CubeSat mission and liquid rocket engine program."
+    />
     <link rel="icon" type="image/png" sizes="32x32" href="/Images/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/Images/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Saira: variable width + weight. Expanded for headings (like the lettering on our rocket), normal for text -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,300..900&display=swap"
-      rel="stylesheet"
+    <link rel="canonical" href="https://uofgrocketryclub.ca/" />
+
+    <!-- Open Graph / social preview using Pad 2 -->
+    <meta property="og:site_name" content="University of Guelph Rocketry Club" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Guelph Rocketry — University of Guelph" />
+    <meta
+      property="og:description"
+      content="Most of us had never built a rocket before we joined. We’re building a Mach 2.2 competition rocket, proposing a 3U CubeSat and designing our first liquid engine."
     />
-    <title>University of Guelph Rocketry Club</title>
+    <meta property="og:url" content="https://uofgrocketryclub.ca/" />
+    <meta
+      property="og:image"
+      content="https://uofgrocketryclub.ca/Images/launch-canada-2026/pad-2.webp"
+    />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="1067" />
+    <meta
+      property="og:image:alt"
+      content="Alaris standing on the launch rail at Pad 2 during Launch Canada 2026."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Guelph Rocketry — University of Guelph" />
+    <meta
+      name="twitter:description"
+      content="Most of us had never built a rocket before we joined. University of Guelph’s student rocketry club."
+    />
+    <meta
+      name="twitter:image"
+      content="https://uofgrocketryclub.ca/Images/launch-canada-2026/pad-2.webp"
+    />
+
+    <title>Guelph Rocketry — University of Guelph</title>
   </head>
-  <body>
+  <body class="gr">
     <div id="root"></div>
+    <noscript>
+      <div
+        style="
+          font-family: system-ui, sans-serif;
+          color: #23221e;
+          background: #f7f3e9;
+          max-width: 72ch;
+          margin: 2rem auto;
+          padding: 1.5rem;
+          line-height: 1.55;
+        "
+      >
+        <h1>Guelph Rocketry — University of Guelph</h1>
+        <p>Most of us had never built a rocket before we joined.</p>
+        <ul>
+          <li id="competition">
+            <strong>Competition rocket:</strong> Aiming for Mach 2.2 at Launch Canada 2027.
+          </li>
+          <li id="cubesat">
+            <strong>CubeSat:</strong> Proposed 3U satellite carrying a biology experiment.
+          </li>
+          <li id="engine">
+            <strong>Liquid engine:</strong> Designing our first liquid rocket engine and ground test
+            stand.
+          </li>
+        </ul>
+        <p>
+          Contact: <a href="mailto:rocketry@uoguelph.ca">rocketry@uoguelph.ca</a> ·
+          <a href="https://discord.gg/asjHsm7DVj">Discord</a> ·
+          <a href="https://github.com/University-of-Guelph-Rocketry-Club">GitHub</a>
+        </p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

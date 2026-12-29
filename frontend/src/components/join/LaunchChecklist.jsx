@@ -12,26 +12,27 @@ const load = () => {
   }
 }
 
-// Pre-launch checklist for new members. Flip every switch and the rocket goes.
+// Pre-launch checklist for new members: check all four steps and launch the rocket on the pad.
 export default function LaunchChecklist() {
   const [armed, setArmed] = useState(load)
   const count = STEPS.filter(step => armed[step.id]).length
   const go = count === STEPS.length
-  // Only fly when the last switch gets flipped, not every time the page loads with them all on.
   const wasGo = useRef(go)
   const [flew, setFlew] = useState(false)
+
   useEffect(() => {
     if (go && !wasGo.current) setFlew(true)
     if (!go) setFlew(false)
     wasGo.current = go
   }, [go])
+
   const launching = go && (flew || !wasGo.current)
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE, JSON.stringify(armed))
     } catch {
-      // Not saving is fine, the switches still work for this visit.
+      // Saving is optional; checkboxes still work for the session.
     }
   }, [armed])
 
@@ -39,7 +40,7 @@ export default function LaunchChecklist() {
 
   return (
     <section
-      className={`checklist wrap${go ? ' is-go' : ''}${go ? (launching ? ' is-launching' : ' is-gone') : ''}`}
+      className={`checklist gr-wrap${go ? ' is-go' : ''}${go ? (launching ? ' is-launching' : ' is-gone') : ''}`}
       aria-labelledby="checklist-title"
     >
       <div className="checklist-panel">
@@ -47,24 +48,20 @@ export default function LaunchChecklist() {
           <h2 id="checklist-title">Your launch checklist</h2>
           <p className="checklist-status" aria-live="polite">
             {go
-              ? 'All switches green! Ready for liftoff, see you at the next meeting'
+              ? 'All systems go — ready for liftoff. See you at the next build night.'
               : `${count} of ${STEPS.length} systems go`}
           </p>
         </div>
         <ol className="checklist-steps">
           {STEPS.map(step => (
             <li key={step.id} className={armed[step.id] ? 'is-armed' : ''}>
-              <label className="arming">
+              <label className="checklist-check">
                 <input
                   type="checkbox"
                   checked={!!armed[step.id]}
                   onChange={event => flip(step.id, event.target.checked)}
+                  aria-label={step.title}
                 />
-                <span className="arming-switch" aria-hidden="true">
-                  <span className="arming-lever" />
-                </span>
-                <span className="arming-light" aria-hidden="true" />
-                <span className="sr-only">{step.title}</span>
               </label>
               <div className="checklist-copy">
                 <h3>{step.title}</h3>
@@ -72,7 +69,7 @@ export default function LaunchChecklist() {
               </div>
               {step.link && (
                 <a
-                  className="checklist-action"
+                  className="gr-link"
                   href={step.link.href}
                   {...(step.link.external
                     ? {
@@ -82,7 +79,7 @@ export default function LaunchChecklist() {
                       }
                     : {})}
                 >
-                  {step.link.text}
+                  {step.link.text} <span aria-hidden="true">{step.link.external ? '↗' : '↓'}</span>
                 </a>
               )}
             </li>
@@ -90,10 +87,11 @@ export default function LaunchChecklist() {
         </ol>
         {count > 0 && (
           <button type="button" className="checklist-reset" onClick={() => setArmed({})}>
-            Reset the switches
+            Reset checklist
           </button>
         )}
       </div>
+
       <div className="checklist-pad" aria-hidden="true">
         <span className="checklist-smoke" />
         <RocketGlyph className="checklist-rocket" flame />

@@ -111,7 +111,7 @@ function motorLabelTexture() {
   return canvasTexture(256, 640, (ctx, w, h) => {
     ctx.fillStyle = '#f4f1e6'
     ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = '#c8102e'
+    ctx.fillStyle = '#c20430'
     ctx.fillRect(0, 0, w, 54)
     ctx.fillStyle = '#1a1a1a'
     ctx.fillRect(0, h - 40, w, 40)
@@ -125,11 +125,11 @@ function motorLabelTexture() {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillStyle = '#1a1a1a'
-    ctx.font = '700 72px Saira, Arial, sans-serif'
+    ctx.font = '700 72px "IBM Plex Sans", system-ui, sans-serif'
     ctx.fillText('98 mm RELOAD', 0, -40)
-    ctx.font = '500 34px Saira, Arial, sans-serif'
+    ctx.font = '500 34px "IBM Plex Sans", system-ui, sans-serif'
     ctx.fillText('EXAMPLE MOTOR  ·  SOLID PROPELLANT', 0, 30)
-    ctx.font = '500 26px Saira, Arial, sans-serif'
+    ctx.font = '500 26px "IBM Plex Sans", system-ui, sans-serif'
     ctx.fillStyle = '#5a5a5a'
     ctx.fillText('KEEP AWAY FROM HEAT AND FLAME', 0, 70)
     ctx.restore()
@@ -139,7 +139,7 @@ function motorLabelTexture() {
 // The decal on the real rocket is a wide sans; Saira at its expanded width (the site's own
 // heading face) matches it. Older canvases without fontStretch get a horizontal stretch instead.
 function wideText(ctx, text, length, size) {
-  ctx.font = `700 ${size}px Saira, Arial, sans-serif`
+  ctx.font = `700 ${size}px "IBM Plex Sans", system-ui, sans-serif`
   const native = 'fontStretch' in ctx
   if (native) ctx.fontStretch = 'expanded'
   const stretch = native ? 1 : 1.3
@@ -157,8 +157,8 @@ function wideText(ctx, text, length, size) {
 }
 
 // A sponsor decal down each side of the parachute bay (u = 0.25 and 0.75), reading tail to nose.
-// With no text it shows a dashed "your name here" box.
-function drawDecal(ctx, cx, text) {
+// Renders an official logo image when matched, typed text otherwise, or a dashed placeholder box.
+function drawDecal(ctx, cx, text, logoImg) {
   const length = 0.56 * PX
   ctx.save()
   ctx.translate(cx, 0.42 * PX)
@@ -166,10 +166,21 @@ function drawDecal(ctx, cx, text) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   const setFont = size => {
-    ctx.font = `700 ${size}px Saira, Arial, sans-serif`
+    ctx.font = `700 ${size}px "IBM Plex Sans", system-ui, sans-serif`
     if ('fontStretch' in ctx) ctx.fontStretch = 'expanded'
   }
-  if (text) {
+  if (logoImg && logoImg.complete && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+    const maxW = length * 0.96
+    const maxH = 0.132 * PX
+    const aspect = logoImg.naturalWidth / logoImg.naturalHeight
+    let drawW = maxW
+    let drawH = drawW / aspect
+    if (drawH > maxH) {
+      drawH = maxH
+      drawW = drawH * aspect
+    }
+    ctx.drawImage(logoImg, -drawW / 2, -drawH / 2, drawW, drawH)
+  } else if (text) {
     let size = 0.064 * PX
     setFont(size)
     const width = ctx.measureText(text).width
@@ -205,8 +216,10 @@ function screwHeads(ctx, points, radius) {
 }
 
 function liveries(options) {
-  const white = '#f3f3ef'
+  const white = '#f0f0ec'
   const logo = new Image()
+  const decalLogoCache = new Map()
+  let activeDecalImg = null
   const upper = canvasTexture(TEXTURE_WIDTH, Math.round((UPPER_TOP - AV_TOP) * PX), (ctx, w, h) => {
     ctx.fillStyle = white
     ctx.fillRect(0, 0, w, h)
@@ -215,7 +228,7 @@ function liveries(options) {
     const spread = 0.085 * PX
     aroundBody(w, cx => {
       // Red bow tie under the nose cone
-      ctx.fillStyle = '#cc1029'
+      ctx.fillStyle = '#c20430'
       ctx.beginPath()
       ctx.moveTo(cx - spread, cy - half)
       ctx.lineTo(cx, cy)
@@ -234,7 +247,8 @@ function liveries(options) {
         ctx.restore()
       }
     })
-    if (options.decal) [0.25, 0.75].forEach(u => drawDecal(ctx, u * w, options.decalText))
+    if (options.decal)
+      [0.25, 0.75].forEach(u => drawDecal(ctx, u * w, options.decalText, activeDecalImg))
   })
   logo.onload = upper.paint
   logo.src = '/Images/rocketrylogo.webp'
@@ -294,7 +308,7 @@ function liveries(options) {
     }
   )
   document.fonts
-    ?.load('700 80px Saira')
+    ?.load('700 80px "IBM Plex Sans"')
     .then(booster.paint)
     .catch(() => {})
 
@@ -306,14 +320,14 @@ function liveries(options) {
       ctx.fillStyle = white
       ctx.fillRect(0, 0, w, h)
       ctx.rotate(Math.atan2(FIN.sweep, FIN.span))
-      ctx.fillStyle = '#cc1029'
+      ctx.fillStyle = '#c20430'
       const band = 0.034 * PX * 2
       for (let k = 0; k < 14; k += 2) ctx.fillRect(-w * 2, k * band, w * 6, band)
     }
   )
   if (options.decal)
     document.fonts
-      ?.load('700 80px Saira')
+      ?.load('700 80px "IBM Plex Sans"')
       .then(upper.paint)
       .catch(() => {})
   return {
@@ -321,8 +335,26 @@ function liveries(options) {
     avBay: avBay.texture,
     booster: booster.texture,
     fin: fin.texture,
-    setDecal(text) {
+    setDecal(text, logoUrl = '', onLoaded) {
       options.decalText = text
+      if (!logoUrl) {
+        activeDecalImg = null
+        upper.paint()
+        return
+      }
+      let img = decalLogoCache.get(logoUrl)
+      if (!img) {
+        img = new Image()
+        decalLogoCache.set(logoUrl, img)
+        img.onload = () => {
+          if (activeDecalImg === img) {
+            upper.paint()
+            onLoaded?.()
+          }
+        }
+        img.src = logoUrl
+      }
+      activeDecalImg = img
       upper.paint()
     }
   }
@@ -342,7 +374,7 @@ export function createStoryRocket(options = {}) {
     normalMap.repeat.set(CIRCUMFERENCE / 0.02, (height || 0.2) / 0.02)
     return new THREE.MeshPhysicalMaterial({
       map,
-      color: map ? '#ffffff' : '#f1f1ed',
+      color: map ? '#ffffff' : '#f0f0ec',
       roughness: 0.38,
       normalMap,
       normalScale: new THREE.Vector2(0.12, 0.12),
@@ -354,7 +386,7 @@ export function createStoryRocket(options = {}) {
   const standard = (color, metalness, roughness, extra = {}) =>
     new THREE.MeshStandardMaterial({ color, metalness, roughness, ...extra })
   const noseRed = new THREE.MeshPhysicalMaterial({
-    color: '#cf0f2a',
+    color: '#c20430',
     roughness: 0.34,
     clearcoat: 1,
     clearcoatRoughness: 0.05
@@ -977,7 +1009,7 @@ export function createStoryRocket(options = {}) {
     const link = anchor(chute, [0, confluence.y - radius * 0.14, 0])
     return { chute, link, radius }
   }
-  const main = makeChute(0.3, 12, ['#e0142e', '#f5f3ee'])
+  const main = makeChute(0.3, 12, ['#c20430', '#f5f3ee'])
   const drogue = makeChute(0.105, 8, ['#f5f3ee', '#1c1c1e'])
 
   // ── Nose cone: tangent ogive with an aluminium tip, fibreglass shoulder and bulkhead ──
@@ -1063,18 +1095,18 @@ export function createStoryRocket(options = {}) {
       color,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending
+      blending: THREE.NormalBlending
     })
   mesh(
     new THREE.ConeGeometry(0.055, 0.62, 32, 1, true),
-    flameMaterial('#ff7a2e'),
+    flameMaterial('#e51937'),
     flame,
     [0, -0.31, 0],
     [Math.PI, 0, 0]
   )
   mesh(
     new THREE.ConeGeometry(0.032, 0.32, 24, 1, true),
-    flameMaterial('#fff1c4'),
+    flameMaterial('#ff7b24'),
     flame,
     [0, -0.16, 0],
     [Math.PI, 0, 0]
@@ -1082,13 +1114,13 @@ export function createStoryRocket(options = {}) {
   const glow = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: radialTexture([
-        [0, '#ffe7b0'],
-        [0.25, '#ff8a3dcc'],
-        [1, '#ff4d0000']
+        [0, '#ffd452dd'],
+        [0.35, '#e5193799'],
+        [1, '#c2043000']
       ]),
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending
+      blending: THREE.NormalBlending
     })
   )
   glow.scale.setScalar(0.9)

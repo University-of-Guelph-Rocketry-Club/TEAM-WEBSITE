@@ -632,8 +632,8 @@ const ChatbotPanel = ({
                     </div>
                     <div className="text-xs text-gray-600">Total Conversations</div>
                   </div>
-                  <div className="bg-blue-50 p-3 rounded-lg">
-                    <div className="text-2xl font-bold text-blue-700">
+                  <div className="bg-primary-50 p-3 rounded-lg">
+                    <div className="text-2xl font-bold text-primary-700">
                       {analyticsData.total_messages}
                     </div>
                     <div className="text-xs text-gray-600">Total Messages</div>

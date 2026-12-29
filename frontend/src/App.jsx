@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -19,28 +19,34 @@ const Privacy = lazy(() => import('./pages/Privacy'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const MaintenanceMode = lazy(() => import('./components/MaintenanceMode'))
 
-// Previously protected pages - now public
+// Legacy member routes retained as public pages.
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Teams = lazy(() => import('./pages/Teams'))
 const TeamDetail = lazy(() => import('./pages/TeamDetail'))
 
-// Scroll to top on route change
-const ScrollToTop = () => {
+function ScrollManager() {
   const { pathname, hash } = useLocation()
+  const prevPath = useRef(pathname)
 
   useEffect(() => {
-    const section = hash ? document.getElementById(hash.slice(1)) : null
-    if (section) section.scrollIntoView()
-    else window.scrollTo(0, 0)
-    // Track page views
-    trackPageView(pathname)
+    const pathChanged = prevPath.current !== pathname
+    prevPath.current = pathname
+
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      if (target) target.scrollIntoView()
+      else if (pathChanged) window.scrollTo(0, 0)
+    } else {
+      window.scrollTo(0, 0)
+    }
+
+    trackPageView(`${pathname}${hash}`)
   }, [pathname, hash])
 
   return null
 }
 
 function App() {
-  // Initialize Google Analytics only if the visitor has already granted analytics consent.
   useEffect(() => {
     const gaId = import.meta.env.VITE_GA_MEASUREMENT_ID
     if (!gaId) return
@@ -52,10 +58,7 @@ function App() {
     }
   }, [])
 
-  // Check if maintenance mode is enabled
   const isMaintenanceMode = import.meta.env.VITE_MAINTENANCE_MODE === 'true'
-
-  // If maintenance mode is on, show only the maintenance screen
   if (isMaintenanceMode) {
     return (
       <Suspense fallback={null}>
@@ -66,13 +69,12 @@ function App() {
 
   return (
     <Router>
-      <ScrollToTop />
-      <div className="min-h-screen bg-gray-50">
+      <ScrollManager />
+      <div className="gr-shell">
         <Navbar />
         <main id="main-content">
           <Suspense fallback={<PageLoader />}>
             <Routes>
-              {/* All routes are now public */}
               <Route path="/" element={<Home />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/team" element={<Team />} />
@@ -84,8 +86,6 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/teams" element={<Teams />} />
               <Route path="/teams/:id" element={<TeamDetail />} />
-
-              {/* Fallback route */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

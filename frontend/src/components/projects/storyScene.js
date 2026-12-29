@@ -99,7 +99,7 @@ export function mountStoryScene(host, labelLayer, onFailure) {
     return null
   }
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  renderer.setClearColor('#03070f', 1)
+  renderer.setClearColor('#141411', 1)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
 
@@ -111,11 +111,11 @@ export function mountStoryScene(host, labelLayer, onFailure) {
   room.dispose()
   generator.dispose()
   scene.environment = environment.texture
-  scene.add(new THREE.HemisphereLight('#dfe9ff', '#0b1626', 0.8))
-  const sunLight = new THREE.DirectionalLight('#fff1dc', 3)
+  scene.add(new THREE.HemisphereLight('#fffdf8', '#23221e', 0.85))
+  const sunLight = new THREE.DirectionalLight('#fff6e5', 2.9)
   sunLight.position.set(-4, 5, 6)
   scene.add(sunLight)
-  const rimLight = new THREE.DirectionalLight('#7fb2ff', 2.2)
+  const rimLight = new THREE.DirectionalLight('#e6dfd0', 1.7)
   rimLight.position.set(5, 1.5, -5)
   scene.add(rimLight)
 

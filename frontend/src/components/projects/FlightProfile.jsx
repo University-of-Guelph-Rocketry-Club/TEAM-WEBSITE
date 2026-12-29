@@ -1,18 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSectionProgress } from './scrollStory'
 import { getFlight, sampleAt } from './flightSim'
+import { prefersReducedMotion } from '../../utils/device'
 
-// Altitude and speed against time from the flight sim. Scrolling plays the climb first,
-// then zooms the time axis out to show the whole (much longer) trip back down.
+// Altitude and speed against time from the 1D flight simulation.
+// Follows scroll by default and also provides direct Play/Pause/Scrub controls.
 const BOX = { left: 82, right: 918, top: 34, bottom: 470 }
 const MAX_ALTITUDE = 10000
 const MAX_MACH = 2.5
 const PHASES = {
   boost: 'Motor burning',
   coast: 'Coasting up',
-  drogue: 'Falling under the drogue',
-  main: 'Under the main chute',
-  landed: 'Landed!'
+  drogue: 'Under drogue chute',
+  main: 'Under main chute',
+  landed: 'Landed'
 }
 const round = (value, step) => Math.round(value / step) * step
 
@@ -26,32 +27,32 @@ function getProfileMeta() {
     {
       t: 0,
       title: 'Liftoff',
-      text: `Off the rail at about ${round(events.railExit.velocity * 3.6, 10)} km/h and climbing fast`
+      text: `Off the rail near ${round(events.railExit.velocity * 3.6, 10)} km/h and climbing fast.`
     },
     {
       t: events.mach1.t,
       title: 'Mach 1',
-      text: `Supersonic just ${events.mach1.t.toFixed(1)} s after ignition!`
+      text: `Breaks the sound barrier ${events.mach1.t.toFixed(1)} s after ignition.`
     },
     {
       t: events.burnout.t,
       title: 'Burnout',
-      text: `Motor’s spent after ${events.burnout.t.toFixed(1)} s, peaking at Mach ${maxMach.toFixed(1)}`
+      text: `Motor burns out at ${events.burnout.t.toFixed(1)} s, peaking at Mach ${maxMach.toFixed(1)}.`
     },
     {
       t: T_APOGEE,
       title: 'Apogee',
-      text: `Tops out at ${(events.apogee.altitude / 1000).toFixed(1)} km (about ${round(events.apogee.altitude * 3.28084, 100).toLocaleString()} ft), then pop goes the drogue chute`
+      text: `Tops out at ${(events.apogee.altitude / 1000).toFixed(1)} km (about ${round(events.apogee.altitude * 3.28084, 100).toLocaleString()} ft) and deploys the drogue.`
     },
     {
       t: events.main.t,
       title: 'Main chute',
-      text: 'The big parachute opens at 457 m (1,500 ft) for a gentle ride down'
+      text: 'Main parachute opens at 457 m (1,500 ft) for final descent.'
     },
     {
       t: T_LAND,
       title: 'Touchdown',
-      text: `Safe back on the ground about ${Math.round((T_LAND / 60) * 2) / 2} minutes after liftoff`
+      text: `Back on the ground roughly ${Math.round((T_LAND / 60) * 2) / 2} minutes after liftoff.`
     }
   ]
   cachedMeta = { events, samples, maxMach, T_APOGEE, T_LAND, EVENTS }
@@ -62,11 +63,12 @@ const ease = t => t * t * (3 - 2 * t)
 
 function timeline(q, T_APOGEE, T_LAND) {
   if (q < 0.5) return { now: T_APOGEE * (q / 0.5) ** 1.6, span: T_APOGEE * 1.1 }
-  if (q < 0.62)
+  if (q < 0.62) {
     return {
       now: T_APOGEE,
       span: T_APOGEE * 1.1 + (T_LAND * 1.03 - T_APOGEE * 1.1) * ease((q - 0.5) / 0.12)
     }
+  }
   return { now: T_APOGEE + ((T_LAND - T_APOGEE) * (q - 0.62)) / 0.38, span: T_LAND * 1.03 }
 }
 
@@ -75,9 +77,41 @@ function tickStep(span) {
 }
 
 export default function FlightProfile({ section }) {
-  const [q, setQ] = useState(0)
-  useSectionProgress(section, ({ p }) => setQ(clamp01((p - 0.06) / 0.88)))
+  const [scrollQ, setScrollQ] = useState(() => (prefersReducedMotion() ? 1 : 0))
+  const [manualQ, setManualQ] = useState(null)
+  const [playing, setPlaying] = useState(false)
 
+  useSectionProgress(section, ({ p }) => {
+    if (prefersReducedMotion()) return
+    const next = clamp01((p - 0.06) / 0.88)
+    setScrollQ(next)
+  })
+
+  useEffect(() => {
+    if (!playing) return
+    let raf = 0
+    let last = 0
+    const step = ts => {
+      if (last) {
+        const dt = Math.min((ts - last) / 1000, 0.1)
+        setManualQ(prev => {
+          const base = prev === null ? scrollQ : prev
+          const next = base + dt / 14
+          if (next >= 1) {
+            setPlaying(false)
+            return 1
+          }
+          return next
+        })
+      }
+      last = ts
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [playing, scrollQ])
+
+  const q = manualQ !== null ? manualQ : scrollQ
   const { events, samples, maxMach, T_APOGEE, T_LAND, EVENTS } = getProfileMeta()
   const { now, span } = timeline(q, T_APOGEE, T_LAND)
   const x = t => BOX.left + ((BOX.right - BOX.left) * t) / span
@@ -107,12 +141,12 @@ export default function FlightProfile({ section }) {
         <svg
           viewBox="0 0 1000 540"
           role="img"
-          aria-label={`Simulated example flight: altitude and speed against time. Top speed Mach ${maxMach.toFixed(1)}, apogee ${(events.apogee.altitude / 1000).toFixed(1)} km at ${T_APOGEE.toFixed(0)} seconds, landing after ${Math.round(T_LAND)} seconds.`}
+          aria-label={`Simulated example flight: peak speed Mach ${maxMach.toFixed(1)}, apogee ${(events.apogee.altitude / 1000).toFixed(1)} km at ${T_APOGEE.toFixed(0)} seconds, landing after ${Math.round(T_LAND)} seconds.`}
         >
           <defs>
             <linearGradient id="flight-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#8bbff0" stopOpacity="0.32" />
-              <stop offset="1" stopColor="#8bbff0" stopOpacity="0" />
+              <stop offset="0" stopColor="#fffcf4" stopOpacity="0.14" />
+              <stop offset="1" stopColor="#fffcf4" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0, 2000, 4000, 6000, 8000, 10000].map(a => (
@@ -176,7 +210,7 @@ export default function FlightProfile({ section }) {
             y={BOX.bottom + 52}
             textAnchor="middle"
           >
-            Seconds after liftoff
+            Seconds after liftoff (simulated)
           </text>
           <path
             d={`${altitudeLine} L${x(now).toFixed(1)} ${BOX.bottom} L${BOX.left} ${BOX.bottom} Z`}
@@ -201,7 +235,49 @@ export default function FlightProfile({ section }) {
               </g>
             ))}
         </svg>
-        <dl className="flight-readout" aria-hidden="true">
+
+        <div className="flight-controls">
+          <button
+            type="button"
+            className="flight-btn"
+            onClick={() => {
+              if (!playing && q >= 0.99) setManualQ(0)
+              else if (manualQ === null) setManualQ(q)
+              setPlaying(p => !p)
+            }}
+          >
+            {playing ? 'Pause' : 'Play sim'}
+          </button>
+          <label className="visually-hidden" htmlFor="proj-flight-scrub">
+            Flight simulation progress
+          </label>
+          <input
+            id="proj-flight-scrub"
+            type="range"
+            min="0"
+            max="1"
+            step="0.005"
+            value={q}
+            onChange={e => {
+              setPlaying(false)
+              setManualQ(parseFloat(e.target.value))
+            }}
+          />
+          {manualQ !== null && (
+            <button
+              type="button"
+              className="flight-btn"
+              onClick={() => {
+                setPlaying(false)
+                setManualQ(null)
+              }}
+            >
+              Follow scroll
+            </button>
+          )}
+        </div>
+
+        <dl className="flight-readout">
           <div>
             <dt>Time</dt>
             <dd>T+{now.toFixed(now < 100 ? 1 : 0)} s</dd>
@@ -215,11 +291,12 @@ export default function FlightProfile({ section }) {
             <dd>Mach {current.mach.toFixed(2)}</dd>
           </div>
           <div className="flight-phase">
-            <dt>Now</dt>
+            <dt>Phase</dt>
             <dd>{PHASES[current.phase]}</dd>
           </div>
         </dl>
       </div>
+
       <ol className="flight-events">
         {EVENTS.map((event, i) => (
           <li key={event.title} className={now >= event.t ? 'is-done' : ''}>

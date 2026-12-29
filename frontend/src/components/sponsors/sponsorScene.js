@@ -29,11 +29,11 @@ export function mountSponsorScene(host, onFailure) {
   generator.dispose()
   scene.environment = environment.texture
   scene.environmentIntensity = 0.7
-  scene.add(new THREE.HemisphereLight('#dfe9ff', '#0b1626', 0.6))
-  const key = new THREE.DirectionalLight('#fff1dc', 2.6)
+  scene.add(new THREE.HemisphereLight('#fffdf8', '#23221e', 0.75))
+  const key = new THREE.DirectionalLight('#fff6e5', 2.6)
   key.position.set(-3, 5, 6)
   scene.add(key)
-  const rim = new THREE.DirectionalLight('#86b6ff', 2)
+  const rim = new THREE.DirectionalLight('#e6dfd0', 1.6)
   rim.position.set(4, -2, -5)
   scene.add(rim)
 
@@ -52,6 +52,8 @@ export function mountSponsorScene(host, onFailure) {
   let disposed = false
   let visible = true
   let frame = 0
+  let dragRoll = 0
+  let dragging = null
   const resize = () => {
     const { width, height } = host.getBoundingClientRect()
     if (!width || !height) return
@@ -80,7 +82,7 @@ export function mountSponsorScene(host, onFailure) {
     if (disposed || !visible) return
     const time = motion.matches ? 0 : now / 1000
     // u = 0.75 on the airframe faces +x, so a quarter turn back brings it round to the camera.
-    rocket.spin.rotation.y = -Math.PI / 2 + 0.3 + Math.sin(time * 0.6) * 0.2
+    rocket.spin.rotation.y = -Math.PI / 2 + 0.3 + dragRoll + Math.sin(time * 0.6) * 0.2
     holder.position.y = Math.sin(time * 0.9) * 0.04
     holder.rotation.x = Math.sin(time * 0.45) * 0.05
     renderer.render(scene, camera)
@@ -89,6 +91,23 @@ export function mountSponsorScene(host, onFailure) {
   const start = () => {
     if (!frame && !disposed && visible) frame = requestAnimationFrame(render)
   }
+  const onPointerDown = event => {
+    dragging = { x: event.clientX, y: event.clientY, start: dragRoll }
+    host.setPointerCapture?.(event.pointerId)
+  }
+  const onPointerMove = event => {
+    if (!dragging) return
+    const delta = (event.clientX - dragging.x) * 0.008 - (event.clientY - dragging.y) * 0.006
+    dragRoll = THREE.MathUtils.clamp(dragging.start + delta, -1.1, 1.1)
+    start()
+  }
+  const onPointerUp = () => {
+    dragging = null
+  }
+  host.addEventListener('pointerdown', onPointerDown)
+  host.addEventListener('pointermove', onPointerMove)
+  host.addEventListener('pointerup', onPointerUp)
+  host.addEventListener('pointercancel', onPointerUp)
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     if (visible) start()
@@ -111,8 +130,8 @@ export function mountSponsorScene(host, onFailure) {
   start()
 
   return {
-    setText(text) {
-      rocket.setDecal(text)
+    setText(text, logoUrl = '') {
+      rocket.setDecal(text, logoUrl, start)
       start()
     },
     release() {
@@ -121,6 +140,10 @@ export function mountSponsorScene(host, onFailure) {
       observer.disconnect()
       resizeObserver.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
+      host.removeEventListener('pointerdown', onPointerDown)
+      host.removeEventListener('pointermove', onPointerMove)
+      host.removeEventListener('pointerup', onPointerUp)
+      host.removeEventListener('pointercancel', onPointerUp)
       canvas.removeEventListener('webglcontextlost', lost)
       const textures = new Set()
       scene.traverse(object => {

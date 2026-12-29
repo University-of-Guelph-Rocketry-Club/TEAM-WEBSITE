@@ -1,22 +1,25 @@
-import { useState, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import {
+  createProjectUpdate,
   getTeam,
   getTeamMembers,
   getTeamUpdates,
-  createProjectUpdate,
   joinTeam,
   leaveTeam
 } from '../lib/api'
+import { usePageMeta } from '../utils/pageMeta'
 
-const TeamDetail = () => {
-  const { teamId } = useParams()
+export default function TeamDetail() {
+  const { id, teamId } = useParams()
+  const resolvedId = id || teamId
   const { user } = useAuth()
   const [team, setTeam] = useState(null)
   const [members, setMembers] = useState([])
   const [updates, setUpdates] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [showUpdateForm, setShowUpdateForm] = useState(false)
   const [actionLoading, setActionLoading] = useState(false)
 
@@ -28,66 +31,75 @@ const TeamDetail = () => {
     project_id: ''
   })
 
-  useEffect(() => {
-    fetchTeamData()
-    // Refetch whenever we move to a different team.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teamId])
+  usePageMeta({
+    title: team ? `${team.name} · Teams` : 'Team details',
+    description: team?.description || 'University of Guelph Rocketry Club team details.',
+    path: `/teams/${resolvedId || ''}`
+  })
 
-  const fetchTeamData = async () => {
+  const fetchTeamData = useCallback(async () => {
+    if (!resolvedId) {
+      setLoading(false)
+      return
+    }
     try {
       const [teamRes, membersRes, updatesRes] = await Promise.all([
-        getTeam(teamId),
-        getTeamMembers(teamId),
-        getTeamUpdates(teamId)
+        getTeam(resolvedId),
+        getTeamMembers(resolvedId),
+        getTeamUpdates(resolvedId)
       ])
-
       setTeam(teamRes.data)
-      setMembers(membersRes.data)
-      setUpdates(updatesRes.data)
-    } catch (error) {
-      console.error('Failed to fetch team data:', error)
+      setMembers(Array.isArray(membersRes.data) ? membersRes.data : [])
+      setUpdates(Array.isArray(updatesRes.data) ? updatesRes.data : [])
+      setError('')
+    } catch {
+      setError('Could not load team details.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [resolvedId])
+
+  useEffect(() => {
+    fetchTeamData()
+  }, [fetchTeamData])
+
+  const isTeamMember = members.some(member => member.id === user?.id)
 
   const handleJoinTeam = async () => {
     setActionLoading(true)
+    setError('')
     try {
-      await joinTeam(teamId)
-      await fetchTeamData() // Refresh data
-    } catch (error) {
-      console.error('Failed to join team:', error)
-      alert('Failed to join team. Please try again.')
+      await joinTeam(resolvedId)
+      await fetchTeamData()
+    } catch {
+      setError('Failed to join team. Please try again.')
     } finally {
       setActionLoading(false)
     }
   }
 
   const handleLeaveTeam = async () => {
-    if (!confirm('Are you sure you want to leave this team?')) return
-
+    if (!window.confirm('Are you sure you want to leave this team?')) return
     setActionLoading(true)
+    setError('')
     try {
-      await leaveTeam(teamId)
-      await fetchTeamData() // Refresh data
-    } catch (error) {
-      console.error('Failed to leave team:', error)
-      alert('Failed to leave team. Please try again.')
+      await leaveTeam(resolvedId)
+      await fetchTeamData()
+    } catch {
+      setError('Failed to leave team. Please try again.')
     } finally {
       setActionLoading(false)
     }
   }
 
-  const handleSubmitUpdate = async e => {
-    e.preventDefault()
+  const handleSubmitUpdate = async event => {
+    event.preventDefault()
+    setError('')
     try {
       await createProjectUpdate({
         ...updateForm,
-        project_id: parseInt(updateForm.project_id)
+        project_id: updateForm.project_id ? parseInt(updateForm.project_id, 10) : undefined
       })
-
       setShowUpdateForm(false)
       setUpdateForm({
         title: '',
@@ -96,340 +108,210 @@ const TeamDetail = () => {
         progress_change: 0,
         project_id: ''
       })
-
-      await fetchTeamData() // Refresh updates
-    } catch (error) {
-      console.error('Failed to create update:', error)
-      alert('Failed to create update. Please try again.')
+      await fetchTeamData()
+    } catch {
+      setError('Failed to publish team update. Please try again.')
     }
-  }
-
-  const isTeamMember = () => {
-    return members.some(member => member.id === user?.id)
-  }
-
-  const getUpdateTypeColor = type => {
-    const colors = {
-      progress: 'bg-blue-100 text-blue-800',
-      milestone: 'bg-green-100 text-green-800',
-      issue: 'bg-red-100 text-red-800',
-      announcement: 'bg-purple-100 text-purple-800'
-    }
-    return colors[type] || 'bg-gray-100 text-gray-800'
   }
 
   if (loading) {
     return (
-      <div className="pt-16 min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-      </div>
+      <section className="gr-wrap gr-section" role="status" aria-live="polite">
+        <p className="gr-caption">Loading team details…</p>
+      </section>
     )
   }
 
   if (!team) {
     return (
-      <div className="pt-16 min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Team Not Found</h2>
-          <Link to="/teams" className="btn-primary">
-            Back to Teams
+      <>
+        <section className="gr-page-band gr-dark" aria-labelledby="team-missing-title">
+          <div className="gr-wrap">
+            <Link className="gr-link" to="/teams" style={{ marginBottom: '0.75rem' }}>
+              ← All teams
+            </Link>
+            <h1 id="team-missing-title">Team not found</h1>
+            <p>{error || 'This team record could not be loaded from the club backend.'}</p>
+          </div>
+        </section>
+        <section className="gr-wrap gr-section">
+          <Link className="gr-primary" to="/teams">
+            Back to teams <span aria-hidden="true">→</span>
           </Link>
-        </div>
-      </div>
+        </section>
+      </>
     )
   }
 
   return (
-    <div className="pt-16 min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <div className="flex justify-between items-start">
-            <div className="flex-1">
-              <div className="flex items-center mb-4">
-                <Link to="/teams" className="text-gray-500 hover:text-gray-700 mr-4">
-                  Back to teams
-                </Link>
-                {isTeamMember() && (
-                  <span className="bg-green-100 text-green-800 text-sm px-3 py-1 rounded-full">
-                    Member
-                  </span>
-                )}
-              </div>
-
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{team.name}</h1>
-              <p className="text-gray-600 mb-4">{team.description}</p>
-
-              <div className="flex items-center space-x-6 text-sm text-gray-500">
-                <span>{members.length} members</span>
-                <span>Created {new Date(team.created_at).toLocaleDateString()}</span>
-                {team.projects && <span>{team.projects.length} projects</span>}
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              {!isTeamMember() ? (
+    <>
+      <section className="gr-page-band gr-dark" aria-labelledby="team-detail-title">
+        <div className="gr-wrap">
+          <Link className="gr-link" to="/teams" style={{ marginBottom: '0.75rem' }}>
+            ← All teams
+          </Link>
+          <h1 id="team-detail-title">{team.name}</h1>
+          <p>{team.description}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.5rem' }}>
+            {!isTeamMember ? (
+              <button
+                type="button"
+                className="gr-primary"
+                onClick={handleJoinTeam}
+                disabled={actionLoading}
+              >
+                {actionLoading ? 'Joining…' : 'Join team'}
+              </button>
+            ) : (
+              <>
                 <button
-                  onClick={handleJoinTeam}
-                  disabled={actionLoading}
-                  className="btn-primary disabled:opacity-50"
+                  type="button"
+                  className="gr-primary"
+                  onClick={() => setShowUpdateForm(v => !v)}
                 >
-                  {actionLoading ? 'Joining...' : 'Join Team'}
+                  {showUpdateForm ? 'Cancel update' : 'Post update'}
                 </button>
-              ) : (
-                <>
-                  <button onClick={() => setShowUpdateForm(true)} className="btn-primary">
-                    Post Update
-                  </button>
-                  <button
-                    onClick={handleLeaveTeam}
-                    disabled={actionLoading}
-                    className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 disabled:opacity-50"
-                  >
-                    {actionLoading ? 'Leaving...' : 'Leave Team'}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Project Updates */}
-            <div className="bg-white rounded-lg shadow">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-xl font-semibold text-gray-900">Recent Updates</h2>
-              </div>
-              <div className="p-6">
-                {updates.length > 0 ? (
-                  <div className="space-y-6">
-                    {updates.map(update => (
-                      <div
-                        key={update.id}
-                        className="border-b border-gray-200 last:border-b-0 pb-6 last:pb-0"
-                      >
-                        <div className="flex justify-between items-start mb-3">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
-                              <span className="text-primary-600 font-bold text-sm">
-                                {update.author.full_name?.charAt(0) ||
-                                  update.author.username?.charAt(0)}
-                              </span>
-                            </div>
-                            <div>
-                              <h3 className="font-medium text-gray-900">{update.title}</h3>
-                              <p className="text-sm text-gray-500">
-                                by {update.author.full_name || update.author.username} •
-                                {new Date(update.created_at).toLocaleDateString()}
-                              </p>
-                            </div>
-                          </div>
-                          <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${getUpdateTypeColor(update.update_type)}`}
-                          >
-                            {update.update_type}
-                          </span>
-                        </div>
-
-                        <p className="text-gray-700 whitespace-pre-wrap">{update.content}</p>
-
-                        {update.progress_change !== 0 && (
-                          <div className="mt-3 text-sm text-gray-600">
-                            Progress change:{' '}
-                            <span className="font-medium">
-                              {update.progress_change > 0 ? '+' : ''}
-                              {update.progress_change}%
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <p className="text-gray-500">No updates yet. Be the first to share progress!</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Team Members */}
-            <div className="bg-white rounded-lg shadow">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">Team Members</h2>
-              </div>
-              <div className="p-6">
-                <div className="space-y-3">
-                  {members.map(member => (
-                    <div key={member.id} className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
-                        <span className="text-primary-600 font-bold text-sm">
-                          {member.full_name?.charAt(0) || member.username?.charAt(0)}
-                        </span>
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-900">
-                          {member.full_name || member.username}
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          {member.program && `${member.program} • `}
-                          {member.year}
-                        </p>
-                      </div>
-                      {member.id === team.team_lead_id && (
-                        <span className="text-xs bg-rocket-gold bg-opacity-20 text-rocket-gold px-2 py-1 rounded-full">
-                          Lead
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Team Projects */}
-            {team.projects && team.projects.length > 0 && (
-              <div className="bg-white rounded-lg shadow">
-                <div className="p-6 border-b border-gray-200">
-                  <h2 className="text-lg font-semibold text-gray-900">Active Projects</h2>
-                </div>
-                <div className="p-6">
-                  <div className="space-y-3">
-                    {team.projects.map(project => (
-                      <Link
-                        key={project.id}
-                        to={`/projects/${project.id}`}
-                        className="block p-3 border border-gray-200 rounded-lg hover:bg-gray-50"
-                      >
-                        <h3 className="font-medium text-gray-900">{project.title}</h3>
-                        <div className="flex justify-between items-center mt-2">
-                          <span className="text-sm text-gray-500">{project.status}</span>
-                          <span className="text-sm text-gray-500">
-                            {project.progress_percentage}%
-                          </span>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                <button
+                  type="button"
+                  className="gr-cookie-secondary"
+                  onClick={handleLeaveTeam}
+                  disabled={actionLoading}
+                >
+                  {actionLoading ? 'Leaving…' : 'Leave team'}
+                </button>
+              </>
             )}
           </div>
         </div>
+      </section>
 
-        {/* Update Form Modal */}
+      <section className="gr-wrap gr-section">
+        {error && (
+          <p className="gr-status is-error" role="alert" style={{ marginBottom: '2rem' }}>
+            {error}
+          </p>
+        )}
+
         {showUpdateForm && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-lg max-w-2xl w-full max-h-90vh overflow-y-auto">
-              <div className="p-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Post Team Update</h2>
-
-                <form onSubmit={handleSubmitUpdate} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Title *</label>
-                    <input
-                      type="text"
-                      required
-                      value={updateForm.title}
-                      onChange={e => setUpdateForm({ ...updateForm, title: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Update Type *
-                    </label>
-                    <select
-                      value={updateForm.update_type}
-                      onChange={e => setUpdateForm({ ...updateForm, update_type: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    >
-                      <option value="progress">Progress Update</option>
-                      <option value="milestone">Milestone Achieved</option>
-                      <option value="issue">Issue/Blocker</option>
-                      <option value="announcement">Announcement</option>
-                    </select>
-                  </div>
-
-                  {team.projects && team.projects.length > 0 && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Related Project
-                      </label>
-                      <select
-                        value={updateForm.project_id}
-                        onChange={e => setUpdateForm({ ...updateForm, project_id: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-                      >
-                        <option value="">Select a project (optional)</option>
-                        {team.projects.map(project => (
-                          <option key={project.id} value={project.id}>
-                            {project.title}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Progress Change (%)
-                    </label>
-                    <input
-                      type="number"
-                      min="-100"
-                      max="100"
-                      value={updateForm.progress_change}
-                      onChange={e =>
-                        setUpdateForm({
-                          ...updateForm,
-                          progress_change: parseInt(e.target.value) || 0
-                        })
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Content *
-                    </label>
-                    <textarea
-                      required
-                      rows={5}
-                      value={updateForm.content}
-                      onChange={e => setUpdateForm({ ...updateForm, content: e.target.value })}
-                      placeholder="Describe the update, progress made, issues encountered, etc."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    ></textarea>
-                  </div>
-
-                  <div className="flex gap-4 pt-4">
-                    <button type="submit" className="flex-1 btn-primary">
-                      Post Update
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowUpdateForm(false)}
-                      className="flex-1 btn-secondary"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
+          <div
+            style={{
+              marginBottom: '3rem',
+              padding: '1.75rem',
+              background: 'var(--cream)',
+              border: '1px solid var(--rule)'
+            }}
+          >
+            <h2 className="gr-title" style={{ marginBottom: '1.25rem' }}>
+              Post team update
+            </h2>
+            <form onSubmit={handleSubmitUpdate} className="gr-form">
+              <div className="gr-field">
+                <label htmlFor="update-title">Title</label>
+                <input
+                  id="update-title"
+                  type="text"
+                  required
+                  value={updateForm.title}
+                  onChange={e => setUpdateForm({ ...updateForm, title: e.target.value })}
+                />
               </div>
-            </div>
+              <div className="gr-field">
+                <label htmlFor="update-type">Update type</label>
+                <select
+                  id="update-type"
+                  value={updateForm.update_type}
+                  onChange={e => setUpdateForm({ ...updateForm, update_type: e.target.value })}
+                >
+                  <option value="progress">Progress update</option>
+                  <option value="milestone">Milestone achieved</option>
+                  <option value="issue">Issue / blocker</option>
+                  <option value="announcement">Announcement</option>
+                </select>
+              </div>
+              <div className="gr-field">
+                <label htmlFor="update-progress">Progress change (%)</label>
+                <input
+                  id="update-progress"
+                  type="number"
+                  min="-100"
+                  max="100"
+                  value={updateForm.progress_change}
+                  onChange={e =>
+                    setUpdateForm({
+                      ...updateForm,
+                      progress_change: parseInt(e.target.value, 10) || 0
+                    })
+                  }
+                />
+              </div>
+              <div className="gr-field">
+                <label htmlFor="update-content">Content</label>
+                <textarea
+                  id="update-content"
+                  rows={4}
+                  required
+                  value={updateForm.content}
+                  onChange={e => setUpdateForm({ ...updateForm, content: e.target.value })}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '0.75rem' }}>
+                <button type="submit" className="gr-primary">
+                  Publish update
+                </button>
+                <button
+                  type="button"
+                  className="gr-scale-btn"
+                  onClick={() => setShowUpdateForm(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
           </div>
         )}
-      </div>
-    </div>
+
+        <div style={{ marginBottom: '3rem' }}>
+          <h2 className="gr-title">Recent updates</h2>
+          {updates.length > 0 ? (
+            <div className="gr-rows">
+              {updates.map(update => (
+                <article key={update.id} className="gr-row">
+                  <div>
+                    <h3 className="gr-row-title">{update.title}</h3>
+                    <p className="gr-caption" style={{ marginTop: '0.25rem' }}>
+                      {update.author?.full_name || update.author?.username} ·{' '}
+                      {new Date(update.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <p className="gr-row-body">{update.content}</p>
+                  <p className="gr-caption">{update.update_type}</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="gr-row-body" style={{ marginTop: '1rem' }}>
+              No updates posted for this team yet.
+            </p>
+          )}
+        </div>
+
+        <div>
+          <h2 className="gr-title">Members</h2>
+          <div className="gr-rows">
+            {members.map(member => (
+              <article key={member.id} className="gr-row gr-row-2">
+                <h3 className="gr-row-title">
+                  {member.full_name || member.username}
+                  {member.id === team.team_lead_id ? ' (Lead)' : ''}
+                </h3>
+                <p className="gr-row-body">
+                  {[member.program, member.year].filter(Boolean).join(' · ') || 'Club member'}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   )
 }
-
-export default TeamDetail

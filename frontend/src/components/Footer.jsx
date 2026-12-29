@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import RocketGlyph, { ParachuteGlyph } from './RocketGlyph'
 import { site } from '../content/site'
 
-// The little rocket's flight, in ms after the button is clicked.
+// Interactive launch timing (ms) for the small rocket waiting on the footer rail.
 const FLIGHT = [
   ['burn', 0],
   ['coast', 1700],
@@ -12,10 +12,7 @@ const FLIGHT = [
   ['idle', 9200]
 ]
 
-// A little rocket on the footer's pad. Launch it and it burns off the top of the screen, then
-// comes back down under its main chute (nose cone and body hanging off the shock cord) at a
-// steady descent rate, like the real thing.
-function PadRocket({ phase, onLaunch }) {
+function PadRocket({ phase, onLaunch, reducedNote }) {
   return (
     <div className={`pad-rocket is-${phase}`}>
       <span className="pad-smoke" aria-hidden="true" />
@@ -24,7 +21,7 @@ function PadRocket({ phase, onLaunch }) {
         className="pad-launch"
         onClick={onLaunch}
         disabled={phase !== 'idle'}
-        aria-label="Launch the little rocket"
+        aria-label={phase === 'idle' ? 'Launch the footer rocket' : 'Footer rocket in flight'}
       >
         <RocketGlyph className="pad-flyer" flame />
       </button>
@@ -35,8 +32,8 @@ function PadRocket({ phase, onLaunch }) {
         <RocketGlyph className="pad-body" viewBox="-32 60 64 284" />
       </div>
       <span className="pad-rail" aria-hidden="true" />
-      <span className="pad-hint" aria-hidden="true">
-        {phase === 'idle' ? 'Go on, click it' : ''}
+      <span className="pad-hint" aria-live="polite">
+        {reducedNote || (phase === 'idle' ? 'Go on, click it' : '')}
       </span>
     </div>
   )
@@ -44,61 +41,89 @@ function PadRocket({ phase, onLaunch }) {
 
 export default function Footer() {
   const [phase, setPhase] = useState('idle')
+  const [reducedNote, setReducedNote] = useState('')
   const timers = useRef([])
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
 
   const launch = () => {
     if (phase !== 'idle') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setReducedNote('Liftoff! (Reduced motion on)')
+      const t = setTimeout(() => setReducedNote(''), 3200)
+      timers.current.push(t)
+      return
+    }
     timers.current = FLIGHT.map(([next, at]) => setTimeout(() => setPhase(next), at))
   }
 
+  const openCookiePreferences = () => {
+    window.dispatchEvent(new CustomEvent('openCookiePreferences'))
+  }
+
   return (
-    <footer className="club-footer">
-      <div className="wrap footer-top">
+    <footer className="gr-footer gr-dark">
+      <div className="gr-wrap gr-footer-top">
         <div>
-          <Link to="/" className="footer-brand">
-            Guelph Rocketry
+          <Link to="/" className="gr-footer-brand">
+            {site.shortName}
           </Link>
           <p>
-            University of Guelph
+            {site.institution}
             <br />
             Guelph, Ontario
             <br />
-            <span className="footer-coords">43.53° N, 80.23° W</span>
+            <span className="gr-footer-coords">43.53° N, 80.23° W</span>
           </p>
         </div>
-        <div>
+
+        <div className="gr-footer-col">
           <h2>Get in touch</h2>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-          <a href={site.discord} target="_blank" rel="noopener noreferrer">
-            Join our Discord
-          </a>
+          <div className="gr-footer-links">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={site.discord} target="_blank" rel="noopener noreferrer">
+              Join our Discord <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
-        <div>
+
+        <div className="gr-footer-col">
           <h2>Follow the builds</h2>
-          <a href={site.instagram} target="_blank" rel="noopener noreferrer">
-            Instagram
-          </a>
-          <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
-            LinkedIn
-          </a>
-          <a href={site.github} target="_blank" rel="noopener noreferrer">
-            GitHub
-          </a>
+          <div className="gr-footer-links">
+            <a href={site.instagram} target="_blank" rel="noopener noreferrer">
+              Instagram
+            </a>
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+            <a href={site.github} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+          </div>
         </div>
       </div>
-      <div className="wrap footer-ground">
-        <PadRocket phase={phase} onLaunch={launch} />
-        {/* The white copy of the wordmark fills up from the ground as the rocket climbs. */}
-        <p className={`footer-wordmark is-${phase}`} data-text="Guelph Rocketry" aria-hidden="true">
+
+      <div className="gr-wrap gr-footer-ground">
+        <PadRocket phase={phase} onLaunch={launch} reducedNote={reducedNote} />
+        <p
+          className={`gr-footer-wordmark is-${phase}`}
+          data-text="Guelph Rocketry"
+          aria-hidden="true"
+        >
           Guelph Rocketry
         </p>
       </div>
-      <div className="wrap footer-bottom">
-        <span>© {new Date().getFullYear()} University of Guelph Rocketry Club</span>
-        <Link to="/privacy">Privacy & cookies</Link>
+
+      <div className="gr-wrap gr-footer-bottom">
+        <span>
+          © {new Date().getFullYear()} {site.clubName}
+        </span>
+        <div className="gr-footer-legal">
+          <Link to="/privacy">Privacy &amp; cookies</Link>
+          <button type="button" onClick={openCookiePreferences}>
+            Cookie preferences
+          </button>
+        </div>
       </div>
     </footer>
   )

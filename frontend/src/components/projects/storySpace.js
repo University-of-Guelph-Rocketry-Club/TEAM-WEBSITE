@@ -18,10 +18,10 @@ export function createStars(count = 2600) {
   const phases = new Float32Array(count)
   const colors = new Float32Array(count * 3)
   const tints = [
-    new THREE.Color('#ffffff'),
-    new THREE.Color('#cfe1ff'),
-    new THREE.Color('#9fc4ff'),
-    new THREE.Color('#ffe9c4')
+    new THREE.Color('#fffcf4'),
+    new THREE.Color('#f7f3e9'),
+    new THREE.Color('#ffe599'),
+    new THREE.Color('#cfcabf')
   ]
   const point = new THREE.Vector3()
   for (let i = 0; i < count; i++) {
@@ -90,7 +90,7 @@ export function createEarth(radius = 2.4) {
         varying vec3 vWorldNormal;
         void main() {
           float light = clamp(dot(normalize(vWorldNormal), uSun), 0.0, 1.0);
-          gl_FragColor = vec4(mix(vec3(0.006, 0.014, 0.03), vec3(0.03, 0.075, 0.14), light), 1.0);
+          gl_FragColor = vec4(mix(vec3(0.055, 0.053, 0.046), vec3(0.16, 0.153, 0.132), light), 1.0);
         }`
     })
   )
@@ -137,9 +137,9 @@ export function createEarth(radius = 2.4) {
       void main() {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
-        vec3 land = mix(vec3(0.26, 0.45, 0.74), vec3(0.88, 0.95, 1.0), vLight);
-        vec3 color = mix(vec3(0.16, 0.29, 0.47), land, vLand);
-        float alpha = mix(0.2, 0.95, vLand) * smoothstep(0.5, 0.1, d) * smoothstep(0.0, 0.32, vFacing) * mix(0.3, 1.0, vLight);
+        vec3 land = mix(vec3(0.54, 0.5, 0.43), vec3(0.98, 0.96, 0.9), vLight);
+        vec3 color = mix(vec3(0.28, 0.27, 0.23), land, vLand);
+        float alpha = mix(0.22, 0.96, vLand) * smoothstep(0.5, 0.1, d) * smoothstep(0.0, 0.32, vFacing) * mix(0.32, 1.0, vLight);
         gl_FragColor = vec4(color, alpha);
       }`,
     transparent: true,
@@ -165,9 +165,9 @@ export function createEarth(radius = 2.4) {
       varying vec3 vNormal; varying vec3 vView; varying vec3 vWorldNormal;
       void main() {
         float facing = clamp(dot(vNormal, vView), 0.0, 1.0);
-        float glow = smoothstep(0.0, 0.3, facing) * pow(1.0 - facing, 4.0) * 3.2;
+        float glow = smoothstep(0.0, 0.3, facing) * pow(1.0 - facing, 4.0) * 2.4;
         float day = 0.55 + 0.45 * clamp(dot(vWorldNormal, uSun) + 0.35, 0.0, 1.0);
-        gl_FragColor = vec4(vec3(0.33, 0.6, 1.0) * glow * day * uStrength, 1.0);
+        gl_FragColor = vec4(vec3(0.95, 0.89, 0.75) * glow * day * uStrength, 1.0);
       }`,
     transparent: true,
     depthWrite: false,
@@ -182,10 +182,10 @@ export function createEarth(radius = 2.4) {
   latLonToVector(GUELPH.lat, GUELPH.lon, radius * 1.004, guelph.position)
   guelph.lookAt(guelph.position.clone().multiplyScalar(2))
   spin.add(guelph)
-  const markerMaterial = new THREE.MeshBasicMaterial({ color: '#ffcf28' })
+  const markerMaterial = new THREE.MeshBasicMaterial({ color: '#ffc735' })
   guelph.add(new THREE.Mesh(new THREE.CircleGeometry(0.028, 24), markerMaterial))
   const pulseMaterial = new THREE.MeshBasicMaterial({
-    color: '#ffcf28',
+    color: '#ffc735',
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
@@ -231,7 +231,7 @@ export function createEarth(radius = 2.4) {
   )
   const ringGeometry = new THREE.TubeGeometry(path, 400, 0.005, 6, true)
   const ringMaterial = new THREE.MeshBasicMaterial({
-    color: '#9cc8ff',
+    color: '#f7f3e9',
     transparent: true,
     opacity: 0.75,
     depthWrite: false,
@@ -250,7 +250,7 @@ export function createEarth(radius = 2.4) {
   footprint.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), stationLocal)
   spin.add(footprint)
   const capMaterial = new THREE.MeshBasicMaterial({
-    color: '#ffcf28',
+    color: '#ffc735',
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -271,7 +271,7 @@ export function createEarth(radius = 2.4) {
     ).multiplyScalar(radius * 1.004)
   })
   const edgeMaterial = new THREE.LineDashedMaterial({
-    color: '#ffcf28',
+    color: '#ffc735',
     dashSize: 0.03,
     gapSize: 0.02,
     transparent: true,
@@ -287,7 +287,7 @@ export function createEarth(radius = 2.4) {
 
   // Radio link: a thin glowing cylinder stretched between the satellite and the station.
   const beamMaterial = new THREE.MeshBasicMaterial({
-    color: '#ffd34d',
+    color: '#ffc735',
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -348,7 +348,7 @@ export function createEarth(radius = 2.4) {
       const cycle = (time * 0.6) % 1
       pulse.scale.setScalar(1 + cycle * 2.4)
       pulseMaterial.opacity = (1 - cycle) * strength
-      markerMaterial.color.set(strength > 0.05 ? '#ffcf28' : '#6d8bb0')
+      markerMaterial.color.set(strength > 0.05 ? '#ffc735' : '#9e998e')
     }
   }
 }

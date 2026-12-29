@@ -1,60 +1,65 @@
 import { site } from './site'
 
-// The launch checklist on the Join page. `id` is what we save in the browser to remember which
-// switches someone has flipped, so give new steps a new id. `link` is optional.
+// Pre-launch checklist on the Join page. Keep the `id` values stable so visitors' saved
+// progress in localStorage stays intact.
 export const checklist = [
   {
     id: 'discord',
     title: 'Join our Discord',
-    text: 'Jump in and say hi! Meeting times, build nights, and memes all live there',
+    text: 'Say hello and check the meetings channel for current room numbers and build nights.',
     link: { href: site.discord, text: 'Open Discord', external: true }
   },
   {
     id: 'meeting',
     title: 'Come to a meeting',
-    text: 'Drop by, meet the crew, and see real rocket hardware up close'
+    text: 'Drop by a weekly build night, meet the crew and see the hardware up close.'
   },
   {
     id: 'team',
-    title: 'Pick a team (or two)',
-    text: 'Not sure where you fit? Try a couple! Here’s what each subteam builds',
+    title: 'Pick a subteam (or two)',
+    text: 'Try writing flight software, laying up fins, wiring avionics or finding sponsors.',
     link: { href: '#departments', text: 'See the teams' }
   },
   {
     id: 'github',
     title: 'Get on our GitHub',
-    text: 'Writing code or laying out PCBs? Grab the join code from Discord and hop in',
+    text: 'Writing firmware or designing PCBs? Grab the join code from Discord and hop in.',
     link: { href: '#github', text: 'Join the org' }
   }
 ]
 
-// "Where will you start?" on the Join page. `link` is where "See what they're up to" goes.
+// Subteams listed on the Join page.
 export const departments = [
   {
     name: 'Software',
-    summary: 'Flight computers, live ground stations, physics sims, and data viz',
+    summary: 'Flight computers, live ground stations, physics sims and telemetry tools.',
     details:
-      'Write flight code, decode LoRa telemetry, and build the ground station that tracks our CubeSat',
-    link: '/projects#flight'
+      'Write STM32 flight code, decode MANTLE LoRa telemetry and build tracking software for our CubeSat.',
+    link: '/projects#flight',
+    linkLabel: 'See the flight sim'
   },
   {
     name: 'Avionics',
-    summary: 'Sensors, custom PCBs, radios, and flight control electronics',
-    details: 'Wire up everything inside the av bay, plus the brains of the CubeSat',
-    link: '/projects#competition'
+    summary: 'Sensors, custom PCBs, power boards and long-range radio links.',
+    details:
+      'Wire up the avionics bay inside the competition rocket and the electronics of the CubeSat.',
+    link: '/projects#competition',
+    linkLabel: 'See the competition rocket'
   },
   {
     name: 'Rocketry',
-    summary: 'Propulsion, aerodynamics, structures, and composites',
+    summary: 'Propulsion, aerodynamics, composite structures and recovery systems.',
     details:
-      'Shape the airframe, lay up fins, pack chutes, and help design our liquid rocket engine',
-    link: '/projects#propulsion'
+      'Shape the airframe, lay up fins, pack chutes and help design our liquid rocket engine.',
+    link: '/projects#engine',
+    linkLabel: 'See the liquid engine'
   },
   {
     name: 'Finance',
-    summary: 'Sponsors, budgets, outreach, and competition logistics',
+    summary: 'Sponsors, budgets, outreach and competition logistics.',
     details:
-      'Keep the club funded, pitch industry partners, and get our whole crew to Launch Canada',
-    link: '/sponsors'
+      'Keep hardware funded, pitch industry partners and coordinate travel to Launch Canada in Timmins.',
+    link: '/sponsors',
+    linkLabel: 'See how sponsors help'
   }
 ]

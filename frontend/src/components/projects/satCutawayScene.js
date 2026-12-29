@@ -14,7 +14,7 @@ const BOARD = 0.27 // PC/104 footprint, ~90 mm
 const PCB = 0.0048 // 1.6 mm
 const PITCH = 0.00762 // 2.54 mm header pitch
 const HOLE = 0.115 // stack mounting holes
-const SECTION_COLOR = '#ff7a45'
+const SECTION_COLOR = '#ac231f'
 const UP = new THREE.Vector3(0, 1, 0)
 
 const standard = (color, metalness, roughness, extra = {}) =>
@@ -90,7 +90,7 @@ function pcbTexture(seed, mask, label) {
     ctx.strokeStyle = 'rgba(255,255,255,0.72)'
     ctx.fillStyle = 'rgba(255,255,255,0.78)'
     ctx.lineWidth = 2
-    ctx.font = '600 17px Saira, Arial, sans-serif'
+    ctx.font = '700 17px "IBM Plex Sans", system-ui, sans-serif'
     const refs = ['U', 'C', 'R', 'L', 'J', 'Q', 'D', 'TP']
     for (let i = 0; i < 30; i++) {
       const x = 40 + rand() * (size - 140)
@@ -115,9 +115,9 @@ function pcbTexture(seed, mask, label) {
       }
     }
     ctx.fillStyle = 'rgba(255,255,255,0.85)'
-    ctx.font = '700 30px Saira, Arial, sans-serif'
+    ctx.font = '700 30px "IBM Plex Sans", system-ui, sans-serif'
     ctx.fillText(label, 150, size - 70)
-    ctx.font = '500 20px Saira, Arial, sans-serif'
+    ctx.font = '400 20px "IBM Plex Sans", system-ui, sans-serif'
     ctx.fillText('GUELPH ROCKETRY CLUB', 150, size - 42)
     ctx.strokeStyle = tint(-0.06)
     ctx.lineWidth = 8
@@ -192,7 +192,7 @@ function hatchTexture() {
   const texture = canvasTexture(64, 64, (ctx, w) => {
     ctx.fillStyle = SECTION_COLOR
     ctx.fillRect(0, 0, w, w)
-    ctx.strokeStyle = '#a8401c'
+    ctx.strokeStyle = '#80021f'
     ctx.lineWidth = 3
     ctx.beginPath()
     for (let i = -2; i < 4; i++) {
@@ -245,15 +245,15 @@ function cellTexture() {
       // right way up on the bench runs toward the negative end here
       ctx.rotate(Math.PI / 2)
       ctx.fillStyle = '#f4f6fa'
-      ctx.font = '700 78px Saira, Arial, sans-serif'
+      ctx.font = '700 78px "IBM Plex Sans", system-ui, sans-serif'
       ctx.fillText('Li-ion 18650', 0, -34)
-      ctx.font = '500 46px Saira, Arial, sans-serif'
+      ctx.font = '400 46px "IBM Plex Sans", system-ui, sans-serif'
       ctx.fillText('3.6 V   3500 mAh', 0, 26)
-      ctx.font = '500 30px Saira, Arial, sans-serif'
+      ctx.font = '400 30px "IBM Plex Sans", system-ui, sans-serif'
       ctx.fillText('RECHARGEABLE  ·  DO NOT SHORT  ·  CELL 0' + (u < 0.5 ? '1' : '2'), 0, 74)
       ctx.restore()
       ctx.fillStyle = '#f4f6fa'
-      ctx.font = '700 70px Saira, Arial, sans-serif'
+      ctx.font = '700 70px "IBM Plex Sans", system-ui, sans-serif'
       ctx.fillText('+', w * u, h * 0.2)
       ctx.fillText('–', w * u, h * 0.97)
     }
@@ -1743,11 +1743,12 @@ export function mountSatCutaway(stage, onFailure) {
   room.dispose()
   generator.dispose()
   scene.environment = environment.texture
-  scene.add(new THREE.HemisphereLight('#e2ecff', '#101a2c', 0.9))
-  const key = new THREE.DirectionalLight('#fff3e2', 2.6)
+  scene.environmentIntensity = 0.78
+  scene.add(new THREE.HemisphereLight('#fffdf8', '#e6dfd0', 1.15))
+  const key = new THREE.DirectionalLight('#fffaf0', 2.2)
   key.position.set(2, 3, 4)
   scene.add(key)
-  const rim = new THREE.DirectionalLight('#7fb2ff', 1.6)
+  const rim = new THREE.DirectionalLight('#f4eee2', 1.15)
   rim.position.set(-3, 1, -3)
   scene.add(rim)
 
@@ -1782,7 +1783,7 @@ export function mountSatCutaway(stage, onFailure) {
     .filter(label => label.anchor)
 
   // Copies of each part's materials so highlighting one subsystem leaves the others alone.
-  const glow = new THREE.Color('#ffcf28')
+  const glow = new THREE.Color('#ac231f')
   const highlightable = {}
   for (const [name, group] of Object.entries(parts)) {
     highlightable[name] = []
@@ -1880,7 +1881,7 @@ export function mountSatCutaway(stage, onFailure) {
     frame = 0
     const dt = last ? Math.min(now - last, 100) / 1000 : 1 / 60
     last = now
-    const reduced = motion.matches
+    const reduced = motion.matches || stage.dataset.paused === 'true'
     if (!reduced) time += dt
     const sway = reduced || touched ? 0 : Math.sin(time * 0.35) * 0.15
     pivot.rotation.y = yaw + dragYaw + sway
@@ -1904,8 +1905,21 @@ export function mountSatCutaway(stage, onFailure) {
     }
     renderer.render(scene, camera)
     layout(active)
-    if (running) frame = requestAnimationFrame(tick)
+    if (running && stage.dataset.paused !== 'true') frame = requestAnimationFrame(tick)
   }
+
+  const onReset = () => {
+    dragYaw = 0
+    touched = false
+    time = 0
+    if (!frame) frame = requestAnimationFrame(tick)
+  }
+  const onResume = () => {
+    last = 0
+    if (!frame) frame = requestAnimationFrame(tick)
+  }
+  stage.addEventListener('cutawayReset', onReset)
+  stage.addEventListener('cutawayResume', onResume)
 
   const visibility = new IntersectionObserver(([entry]) => {
     running = entry.isIntersecting && !document.hidden
@@ -1958,6 +1972,8 @@ export function mountSatCutaway(stage, onFailure) {
     stage.removeEventListener('pointermove', move)
     stage.removeEventListener('pointerup', up)
     stage.removeEventListener('pointercancel', up)
+    stage.removeEventListener('cutawayReset', onReset)
+    stage.removeEventListener('cutawayResume', onResume)
     canvas.removeEventListener('webglcontextlost', lost)
     labels.forEach(label => {
       label.line.remove()
