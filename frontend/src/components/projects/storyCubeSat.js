@@ -89,7 +89,7 @@ export function solarTexture() {
     ctx.lineWidth = 2
     ctx.strokeRect(margin * 0.5, margin * 0.5, w - margin, h - margin)
     ctx.fillStyle = '#c8ccd0'
-    ctx.font = `${0.011 * scale}px Saira, Arial, sans-serif`
+    ctx.font = `${0.011 * scale}px "IBM Plex Sans", system-ui, sans-serif`
     ctx.fillText('SP-3U  REV C', margin, 0.028 * scale)
     ctx.fillText('+Y', w - margin - 0.02 * scale, 0.028 * scale)
     // Corner mounting holes with their pads
@@ -139,7 +139,7 @@ export function backTexture() {
     ctx.fillStyle = '#c48a2a'
     ctx.fillRect(w * 0.42, 30, 18, h - 60)
     ctx.fillStyle = 'rgba(255,255,255,0.55)'
-    ctx.font = '14px Saira, Arial, sans-serif'
+    ctx.font = '14px "IBM Plex Sans", system-ui, sans-serif'
     ctx.fillText('DSA-3U  REV C', 16, 40)
   })
 }

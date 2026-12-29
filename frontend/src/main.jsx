@@ -2,9 +2,8 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
-import './club.css'
-import './space.css'
-import './site.css'
+import './styles/theme.css'
+import './styles/motion-site.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

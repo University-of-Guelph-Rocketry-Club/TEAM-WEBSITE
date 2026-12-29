@@ -5,9 +5,11 @@ import FlightProfile from '../components/projects/FlightProfile'
 import FieldFootage from '../components/projects/FieldFootage'
 import GroundStation from '../components/projects/GroundStation'
 import Subsystems from '../components/projects/Subsystems'
+import EnginePreview from '../components/projects/EnginePreview'
 import { useSectionProgress, useStorySection } from '../components/projects/scrollStory'
 import { rocketParts, storyLabels, subsystems, timeline } from '../content/projects'
 import { site } from '../content/site'
+import { usePageMeta } from '../utils/pageMeta'
 import '../projects.css'
 
 function Beat({ at = [-1, 2], className = '', children }) {
@@ -19,6 +21,13 @@ function Beat({ at = [-1, 2], className = '', children }) {
 }
 
 export default function Projects() {
+  usePageMeta({
+    title: 'Projects',
+    description:
+      'Pull apart our Mach 2.2 Launch Canada 2027 rocket, run the flight simulation, unfold our proposed 3U CubeSat and inspect our liquid engine test stand.',
+    path: '/projects'
+  })
+
   const introRef = useStorySection('intro')
   const rocketRef = useStorySection('competition')
   const launchRef = useStorySection('launch')
@@ -29,38 +38,48 @@ export default function Projects() {
   const orbitRef = useStorySection('orbit')
   const systemsRef = useStorySection('systems')
   const timelineRef = useStorySection('timeline')
-  // Faded-out intro links shouldn't stay clickable or focusable.
+
   useSectionProgress('intro', ({ p }) =>
     introRef.current?.querySelector('.intro-copy')?.toggleAttribute('inert', p > 0.5)
   )
 
   return (
     <div className="projects-story">
+      <div className="projects-jump-bar">
+        <nav className="gr-wrap projects-jump-nav" aria-label="Jump to project">
+          <a href="#competition">Competition rocket</a>
+          <a href="#flight">Flight simulation</a>
+          <a href="#cubesat">CubeSat</a>
+          <a href="#engine">Liquid engine</a>
+        </nav>
+      </div>
+
       <StoryStage labels={storyLabels} />
 
       <section
         ref={introRef}
         className="chapter chapter-intro"
-        style={{ '--h': 190 }}
+        style={{ '--h': 165 }}
         aria-labelledby="projects-title"
       >
         <div className="chapter-pin">
           <Beat at={[-1, 0.5]} className="beat-center intro-copy">
             <h1 id="projects-title" className="mega">
-              Here’s what
-              <br />
-              we’re building
+              What we’re building
             </h1>
             <p className="lede">
-              A Mach 2.2 solid rocket for {site.competition} and a CubeSat we’re pitching to the
-              Canadian Space Agency. Keep scrolling to pull them apart!
+              A solid rocket targeting Mach 2.2 at {site.competition}, a 3U CubeSat proposal for the
+              Canadian Space Agency and our first liquid rocket engine. Scroll to pull them apart.
             </p>
-            <div className="story-actions">
-              <a className="club-button gold" href="#competition">
-                See the rocket
+            <div className="story-actions gr-dark" style={{ background: 'transparent' }}>
+              <a className="gr-primary" href="#competition">
+                See the rocket <span aria-hidden="true">↓</span>
               </a>
-              <a className="story-link" href="#cubesat">
-                See the CubeSat
+              <a className="gr-link" href="#cubesat">
+                See the CubeSat <span aria-hidden="true">↓</span>
+              </a>
+              <a className="gr-link" href="#engine">
+                See the liquid engine <span aria-hidden="true">↓</span>
               </a>
             </div>
           </Beat>
@@ -74,22 +93,22 @@ export default function Projects() {
         ref={rocketRef}
         id="competition"
         className="chapter chapter-rocket"
-        style={{ '--h': 400 }}
+        style={{ '--h': 360 }}
         aria-labelledby="rocket-title"
       >
         <div className="chapter-pin">
           <Beat at={[-1, 0.2]} className="beat-side">
             <h2 id="rocket-title" className="giant">
-              Our competition rocket
+              Competition rocket
             </h2>
             <p>
-              Meet the solid rocket we’re taking to {site.competition}, gunning for Mach 2.2! We
-              build the airframe, flight computer, radio, and recovery system from scratch
+              We’re designing a solid rocket targeting Mach 2.2 for {site.competition}. Our team
+              builds the airframe, flight computer, radio and recovery system from scratch.
             </p>
           </Beat>
           <Beat at={[0.36, 0.82]} className="beat-top">
-            <h3 className="giant-sm">Let’s take it apart</h3>
-            <ul className="sr-only">
+            <h3 className="giant-sm">Pulling it apart</h3>
+            <ul className="visually-hidden">
               {rocketParts.map(part => (
                 <li key={part.name}>
                   {part.name}: {part.text}
@@ -98,10 +117,10 @@ export default function Projects() {
             </ul>
           </Beat>
           <Beat at={[0.86, 2]} className="beat-side">
-            <h3 className="giant-sm">Simmed, tested, then sent</h3>
+            <h3 className="giant-sm">Modelled, tested, then flown</h3>
             <p>
-              We model every bolt in SOLIDWORKS, torture-test it in sims, and prove it on the ground
-              before it ever touches a launch rail
+              Every fin, bulkhead and coupler is modelled in Dassault Systèmes CAD, verified in
+              simulation and proven on the ground before touching a launch rail.
             </p>
           </Beat>
         </div>
@@ -110,18 +129,18 @@ export default function Projects() {
       <section
         ref={launchRef}
         className="chapter chapter-launch"
-        style={{ '--h': 280 }}
+        style={{ '--h': 240 }}
         aria-labelledby="launch-title"
       >
         <div className="chapter-pin">
           <Beat at={[0.02, 0.94]} className="beat-side mach-beat">
             <h2 id="launch-title" className="speed-goal">
-              Our speed goal
+              Target speed · Launch Canada 2027
             </h2>
             <MachOdometer section="launch" />
             <p>
-              More than twice the speed of sound! At Mach 2.2, sloppy glue jobs don’t survive, so
-              every fin, fillet, and wire has to be rock solid
+              More than twice the speed of sound. At Mach 2.2, transonic loads test every composite
+              layup, fin fillet and avionics solder joint.
             </p>
           </Beat>
         </div>
@@ -131,21 +150,21 @@ export default function Projects() {
         ref={profileRef}
         id="flight"
         className="chapter chapter-profile"
-        style={{ '--h': 340 }}
+        style={{ '--h': 300 }}
         aria-labelledby="flight-title"
       >
         <div className="chapter-pin">
           <div className="profile-layout">
             <div className="profile-head">
               <h2 id="flight-title" className="giant-sm">
-                How a flight goes
+                Simulated flight profile
               </h2>
             </div>
             <FlightProfile section="profile" />
-            <p className="fine flight-note">
-              This is a sim of an example flight (4 in rocket on an N motor) with real physics:
-              standard atmosphere, drag that changes with speed, a drogue at the top and the main at
-              457 m. Our real numbers will change as the design does
+            <p className="fine">
+              Example 1D simulation (4 in rocket on an N-class motor, standard atmosphere,
+              Mach-dependent drag, drogue at apogee, main at 457 m). Predicted example — not
+              measured flight data.
             </p>
           </div>
         </div>
@@ -154,7 +173,7 @@ export default function Projects() {
       <section
         ref={fieldRef}
         className="chapter chapter-field"
-        style={{ '--h': 260 }}
+        style={{ '--h': 230 }}
         aria-labelledby="field-title"
       >
         <div className="chapter-pin">
@@ -163,19 +182,19 @@ export default function Projects() {
       </section>
 
       <section className="story-section telemetry" aria-labelledby="avionics-title">
-        <div className="wrap telemetry-layout">
+        <div className="gr-wrap telemetry-layout">
           <div className="telemetry-copy">
             <h2 id="avionics-title" className="giant-sm">
-              We write our own flight software
+              Custom flight software
             </h2>
             <p>
-              Our flight computer runs on an STM32 microcontroller packed with sensors tracking
-              altitude, acceleration, and position in real time
+              Our flight computer runs on an STM32 microcontroller reading barometric, inertial and
+              GPS sensors in real time.
             </p>
             <p>
-              Mid-flight, it beams live data down over LoRa radio using MANTLE, a custom packet
-              format we invented ourselves. Back on the ground, our app plots every spike live and
-              replays the whole flight afterward
+              In flight, it transmits telemetry over LoRa radio using MANTLE, our custom packet
+              format. On the ground, our software plots live spikes and replays recorded flights
+              after recovery.
             </p>
           </div>
           <GroundStation />
@@ -186,26 +205,24 @@ export default function Projects() {
         ref={cubesatRef}
         id="cubesat"
         className="chapter chapter-cubesat"
-        style={{ '--h': 290 }}
+        style={{ '--h': 260 }}
         aria-labelledby="cubesat-title"
       >
         <div className="chapter-pin">
           <Beat at={[-1, 0.4]} className="beat-center beat-high">
             <h2 id="cubesat-title" className="mega">
-              We’re building
-              <br />a satellite!
+              Proposed 3U CubeSat
             </h2>
             <p className="lede">
-              We’re applying to the Canadian Space Agency’s CUBICS program, which gives student
-              teams a real shot at designing, building, and launching their own CubeSat into space!
+              We’re preparing a proposal for the Canadian Space Agency’s CUBICS program, which
+              supports university teams designing, building and operating a real orbital CubeSat.
             </p>
           </Beat>
           <Beat at={[0.5, 2]} className="beat-side">
-            <h3 className="giant-sm">About the size of a loaf of bread</h3>
+            <h3 className="giant-sm">The size of a loaf of bread</h3>
             <p>
-              It’s a 3U CubeSat (roughly 10 × 10 × 34 cm, under 6 kg), yet it has to squeeze in
-              everything a full-size spacecraft needs: solar power, a flight computer, a radio, and
-              a way to steer itself in zero-g
+              At 10 × 10 × 34 cm and under 6 kg, a 3U CubeSat packs solar power, flight computing,
+              UHF radio, attitude control and a sealed biology payload into one aluminium frame.
             </p>
           </Beat>
         </div>
@@ -214,22 +231,22 @@ export default function Projects() {
       <section
         ref={deployRef}
         className="chapter chapter-deploy"
-        style={{ '--h': 300 }}
+        style={{ '--h': 260 }}
         aria-labelledby="deploy-title"
       >
         <div className="chapter-pin">
           <Beat className="beat-side">
             <h3 id="deploy-title" className="giant-sm">
-              Then it unfolds
+              Panels and antennas unfold
             </h3>
             <p>
-              Once it’s clear of the deployer in space, spring-loaded solar wings swing out to catch
-              the sun and four tape-measure antennas unroll to call home
+              Once clear of the orbital deployer, spring-loaded solar wings swing out to capture
+              sunlight and four UHF tape antennas unroll to link with campus.
             </p>
-            <ul className="sr-only">
-              <li>Solar panels: power from the sun</li>
-              <li>UHF antennas: how we talk to it</li>
-              <li>Payload: a biology based experiment</li>
+            <ul className="visually-hidden">
+              <li>Solar panels: hinged deployable arrays</li>
+              <li>UHF antennas: four spring-deployed tape antennas</li>
+              <li>Payload: proposed biology experiment</li>
             </ul>
           </Beat>
         </div>
@@ -238,48 +255,50 @@ export default function Projects() {
       <section
         ref={orbitRef}
         className="chapter chapter-orbit"
-        style={{ '--h': 380 }}
+        style={{ '--h': 340 }}
         aria-labelledby="orbit-title"
       >
         <div className="chapter-pin">
           <Beat at={[0.1, 0.38]} className="beat-side">
             <h3 id="orbit-title" className="giant-sm">
-              Around the world every 95 minutes
+              Around Earth every 95 minutes
             </h3>
             <p>
-              The CSA aims to drop selected CubeSats into polar sun-synchronous orbits, around 500
-              to 620 km up. That ring right there is drawn to true scale at 550 km!
+              The CSA targets polar sun-synchronous orbits between 500 and 620 km altitude. The
+              orbit path shown here is drawn to true scale at 550 km.
             </p>
           </Beat>
           <Beat at={[0.42, 0.6]} className="beat-side">
-            <h3 className="giant-sm">There’s a biology based payload on board</h3>
+            <h3 className="giant-sm">Biology payload on board</h3>
             <p>
-              It rides up sealed inside its own insulated chambers, and once we hit orbit, onboard
-              sensors watch every change around the clock
+              Our proposed sealed biology experiment would ride in thermally controlled chambers
+              with dedicated onboard sensors, being finalised alongside University of Guelph
+              faculty.
             </p>
-            <p>We’re finalizing the exact experiment with our profs right now, so stay tuned!</p>
           </Beat>
           <Beat at={[0.64, 2]} className="beat-side">
             <h3 className="giant-sm">Talking to it from Guelph</h3>
             <p>
-              We only get a signal while it passes inside that circle over Guelph, up to about 8
-              minutes per pass! That’s our window to beam up commands and pull down science over UHF
-              radio
+              Overhead passes inside our radio horizon give up to roughly eight minutes per pass to
+              uplink commands and downlink science over UHF.
             </p>
             <p className="fine">
-              Yes, the satellite is drawn ridiculously oversized here so you can actually spot it
+              Note: the satellite is drawn oversized relative to Earth so you can spot its pass.
             </p>
           </Beat>
         </div>
       </section>
 
       <section ref={systemsRef} className="story-section systems" aria-labelledby="systems-title">
-        <div className="wrap">
+        <div className="gr-wrap">
           <div className="section-lead">
             <h2 id="systems-title" className="giant-sm">
-              What goes into a satellite
+              Inside a 3U satellite
             </h2>
-            <p>Each of these is a part of the build you could work on</p>
+            <p>
+              Select or hover any subsystem to highlight its position inside the illustrative
+              cutaway.
+            </p>
           </div>
           <Subsystems items={subsystems} />
         </div>
@@ -290,11 +309,14 @@ export default function Projects() {
         className="story-section timeline"
         aria-labelledby="timeline-title"
       >
-        <div className="wrap">
-          <div className="section-lead">
+        <div className="gr-wrap">
+          <div className="section-lead" style={{ marginBottom: '1rem' }}>
             <h2 id="timeline-title" className="giant-sm">
-              Where we’re at
+              Recorded proposal schedule
             </h2>
+            <p style={{ color: 'var(--muted-on-light)', marginTop: '0.5rem' }}>
+              Selection, funding and launch are subject to Canadian Space Agency CUBICS review.
+            </p>
           </div>
           <ol className="timeline-track">
             {timeline.map((step, i) => (
@@ -308,39 +330,52 @@ export default function Projects() {
         </div>
       </section>
 
-      <section className="story-section story-cta" aria-labelledby="cta-title">
-        <div className="wrap cta-layout">
-          <div>
-            <h2 id="cta-title" className="mega">
-              Come build
-              <br />
-              it with us!
-            </h2>
-            <p className="lede">
-              Never touched a soldering iron or CAD before? Totally fine! We need folks for
-              structures, electronics, software, biology, radio, business, and outreach
+      <section id="engine" className="story-section engine-section" aria-labelledby="engine-title">
+        <span id="propulsion" className="visually-hidden" />
+        <div className="gr-wrap engine-grid">
+          <div className="engine-copy">
+            <p className="timeline-tag" style={{ marginBottom: '0.5rem' }}>
+              Early design · Propulsion
             </p>
-            <div className="story-actions">
-              <Link className="club-button gold" to="/join">
-                Join the club
+            <h2 id="engine-title" className="giant-sm">
+              Liquid engine &amp; test stand
+            </h2>
+            <p>
+              Alongside our solid competition rocket, our propulsion group is designing our first
+              liquid rocket engine and a vertical test stand for safe static ground fires.
+            </p>
+            <p>
+              Students are currently working on injector and chamber geometry, Dassault Systèmes
+              flow simulation studies, remotely actuated valves and load-cell instrumentation toward
+              cold-flow readiness.
+            </p>
+            <div style={{ marginTop: '1.75rem' }}>
+              <Link className="gr-link" to="/join">
+                Join the rocketry subteam <span aria-hidden="true">→</span>
               </Link>
-              <a
-                className="story-link"
-                href={site.discord}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Come say hi on Discord
-              </a>
             </div>
           </div>
-          <article id="propulsion" className="engine-card">
-            <h3>Also in the works: a liquid engine</h3>
-            <p>
-              We want to light up a liquid rocket engine we designed from scratch! Right now we’re
-              tackling chamber design, flow sims, and the ground test stand to run hot-fires safely
-            </p>
-          </article>
+          <EnginePreview />
+        </div>
+      </section>
+
+      <section className="story-section story-cta gr-dark" aria-labelledby="cta-title">
+        <div className="gr-wrap">
+          <h2 id="cta-title" className="giant">
+            Come build it with us.
+          </h2>
+          <p className="lede" style={{ marginTop: '0.75rem' }}>
+            Never touched a soldering iron or CAD before? Even better. We need students for
+            structures, avionics, flight software, biology, finance and media.
+          </p>
+          <div className="story-actions">
+            <Link className="gr-primary" to="/join">
+              Join the club <span aria-hidden="true">→</span>
+            </Link>
+            <a className="gr-link" href={site.discord} target="_blank" rel="noopener noreferrer">
+              Say hi on Discord <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
       </section>
     </div>

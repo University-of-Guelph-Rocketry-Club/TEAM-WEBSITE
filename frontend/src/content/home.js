@@ -1,68 +1,149 @@
 import { site } from './site'
 
-// "What we're building" on the home page. Each card goes with one stop in the 3D hangar
-// (rocket, then CubeSat, then engine), so keep them in this order. Changing the wording is fine,
-// but adding or removing a project also needs the 3D scene changed (components/home/hangarScene.js).
+// "What we're building" on the home page (Rocket -> CubeSat -> Engine).
 export const hangarProjects = [
   {
+    id: 'competition',
     name: 'Rocket',
     title: 'Competition rocket',
-    text: `Our ticket to ${site.competition}: a solid rocket we design, lay up, wire, and launch ourselves. Target speed: Mach 2.2!`,
+    text: `We’re aiming for Mach 2.2 at ${site.competition}. Even the flight computer is our own design.`,
     link: '/projects#competition',
     linkText: 'Take it apart'
   },
   {
+    id: 'cubesat',
     name: 'CubeSat',
     title: 'CubeSat',
-    text: 'Yep, we’re pitching a real 3U CubeSat to the Canadian Space Agency! Help us pack a whole spacecraft (and a bio experiment) into the size of a loaf of bread',
+    text: 'How much biology can you fit in a satellite the size of a loaf of bread? That’s what we’re proposing.',
     link: '/projects#cubesat',
     linkText: 'See it unfold'
   },
   {
+    id: 'engine',
     name: 'Engine',
     title: 'Liquid engine',
-    text: 'Solid motors are fun, so naturally we want to build a liquid rocket engine too! Right now we’re designing the chamber, plumbing, and the test stand to hot-fire it on the ground'
+    text: 'We’re designing our first liquid engine and the stand we’ll use to test it on the ground.',
+    link: '/projects#engine',
+    linkText: 'See the design',
+    illustrative: true
   }
 ]
 
-// The "I'm into ___" picker. `label` is the button, then it says "You'd fit right in on
-// {team}!" followed by `text`. `photo` is a photo from content/gallery.js, written '<event>/<name>', and shows
-// up next to the answer (leave it out and there's just no photo). Add or remove as many as you like.
+// Ordered homepage strip for "Postcards from the road".
+// Resolves against frontend/public/Images/ and links to the corresponding gallery album.
+export const homePostcards = [
+  {
+    photo: 'launch-canada-2026/sunrise',
+    src: '/Images/launch-canada-2026/sunrise.webp',
+    thumb: '/Images/launch-canada-2026/sunrise-s.webp',
+    slug: 'launch-canada-2026',
+    caption: '5:56 am. Worth it.',
+    credit: 'Launch Canada 2026',
+    alt: 'Early morning sunrise over a lake during Launch Canada 2026 in Timmins, Ontario.',
+    angle: -2.4
+  },
+  {
+    photo: 'launch-canada-2026/motor',
+    src: '/Images/launch-canada-2026/motor.webp',
+    thumb: '/Images/launch-canada-2026/motor-s.webp',
+    slug: 'launch-canada-2026',
+    caption: 'Ground test prep',
+    credit: 'Launch Canada 2026',
+    alt: 'Club members in respirators and gloves preparing a solid rocket motor for ground testing.',
+    angle: 1.8
+  },
+  {
+    photo: 'cubesat-conference-2026/panels',
+    src: '/Images/cubesat-conference-2026/panels-s.webp',
+    thumb: '/Images/cubesat-conference-2026/panels-s.webp',
+    slug: 'cubesat-conference-2026',
+    caption: 'Satellite envy',
+    credit: 'Canadian CubeSat Conference 2026 · Reference satellite',
+    alt: 'A reference CubeSat with deployed solar wings displayed at the Canadian CubeSat Conference 2026.',
+    angle: -1.7
+  },
+  {
+    photo: 'launch-canada-2026/alaris',
+    src: '/Images/launch-canada-2026/alaris.webp',
+    thumb: '/Images/launch-canada-2026/alaris-s.webp',
+    slug: 'launch-canada-2026',
+    caption: 'A name for the rocket',
+    credit: 'Launch Canada 2026',
+    alt: 'Close-up of the white airframe section marked ALARIS resting on the ground at Launch Canada 2026.',
+    angle: 1.9
+  },
+  {
+    photo: 'launch-canada-2026/pad-2',
+    src: '/Images/launch-canada-2026/pad-2.webp',
+    thumb: '/Images/launch-canada-2026/pad-2-s.webp',
+    slug: 'launch-canada-2026',
+    caption: 'Pad 2, ready',
+    credit: 'Launch Canada 2026',
+    alt: 'Alaris standing upright on the launch rail at Pad 2 against evergreens and clouds.',
+    angle: -2.1
+  }
+]
+
+// "Never built a rocket? Even better!" — I'm into ___ interest picker.
 export const interests = [
   {
     label: 'writing code',
-    photo: 'cubesat-conference-2026/booth-2',
-    team: 'Software',
-    text: 'Flight computers, live ground station plots, physics sims, and even the website you’re scrolling right now'
+    headline: 'Try the software team.',
+    text: 'Write the code that talks to the rocket during a flight.',
+    src: '/Images/launch-canada-2026/motor-s.webp',
+    slug: 'launch-canada-2026',
+    caption: 'Getting ready to test',
+    credit: 'Launch Canada 2026',
+    alt: 'Students preparing rocket hardware before a test at Launch Canada 2026.'
   },
   {
     label: 'circuits',
-    photo: 'launch-canada-2026/avionics-table',
-    team: 'Avionics',
-    text: 'Custom PCBs, tiny sensors, LoRa radios, and making sure nothing catches fire that isn’t supposed to'
+    headline: 'Try the avionics team.',
+    text: 'Lay out custom PCBs, wire flight sensors and test LoRa radios.',
+    src: '/Images/launch-canada-2026/avionics-table-s.webp',
+    slug: 'launch-canada-2026',
+    caption: 'Flight computer checks',
+    credit: 'Launch Canada 2026',
+    alt: 'Students testing avionics electronics at a table during build week.'
   },
   {
-    label: 'building stuff',
-    photo: 'launch-canada-2026/aft-end',
-    team: 'Rocketry',
-    text: 'Carbon fibre airframes, razor-straight fins, parachutes, motors, and a literal liquid rocket engine'
+    label: 'building things',
+    headline: 'Try the rocketry team.',
+    text: 'Lay up composite airframes and fins, pack chutes and build our liquid test stand.',
+    src: '/Images/launch-canada-2026/aft-end-s.webp',
+    slug: 'launch-canada-2026',
+    caption: 'Buttoning up the aft end',
+    credit: 'Launch Canada 2026',
+    alt: 'Students assembling the aft end and fins of the competition rocket.'
   },
   {
     label: 'biology',
-    photo: 'cubesat-conference-2026/booth',
-    team: 'the CubeSat team',
-    text: 'We’re putting a biology based experiment inside a satellite and sending it to orbit (yes, really!)'
+    headline: 'Come meet the CubeSat team.',
+    text: 'Help us design a biology experiment for orbit.',
+    src: '/Images/cubesat-conference-2026/panels-s.webp',
+    slug: 'cubesat-conference-2026',
+    caption: 'Satellite envy',
+    credit: 'Canadian CubeSat Conference 2026 · Reference satellite',
+    alt: 'A reference CubeSat with deployed solar panels on display at the Canadian CubeSat Conference.'
   },
   {
-    label: 'money stuff',
-    photo: 'launch-canada-2026/sponsor-decal',
-    team: 'Finance',
-    text: 'Rockets aren’t cheap! You’ll pitch sponsors, run the budget, and get the whole crew up to Timmins for competition'
+    label: 'fundraising',
+    headline: 'Try the finance team.',
+    text: 'Pitch industry sponsors, run the hardware budget and get the crew to Timmins.',
+    src: '/Images/launch-canada-2026/pad-2-s.webp',
+    slug: 'launch-canada-2026',
+    caption: 'Pad 2, ready',
+    credit: 'Launch Canada 2026',
+    alt: 'Alaris ready on the launch rail at Pad 2 during Launch Canada 2026.'
   },
   {
     label: 'social media',
-    photo: 'launch-canada-2026/gopro',
-    team: 'Outreach',
-    text: 'Run our Instagram and LinkedIn, film launches up close, and show campus why rocketry is the coolest club here'
+    headline: 'Try the outreach team.',
+    text: 'Film launches up close and share what the club is building across campus.',
+    src: '/Images/launch-canada-2026/sunrise-s.webp',
+    slug: 'launch-canada-2026',
+    caption: '5:56 am. Worth it.',
+    credit: 'Launch Canada 2026',
+    alt: 'Sunrise over the lake before range day at Launch Canada 2026.'
   }
 ]

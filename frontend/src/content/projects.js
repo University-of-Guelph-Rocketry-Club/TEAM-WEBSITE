@@ -1,8 +1,6 @@
-// Lists on the Projects page. The rest of that page's writing is in pages/Projects.jsx.
+// Shared project details, 3D callout labels, subsystems and CubeSat proposal schedule.
 
-// Labels that follow parts of the 3D rocket and CubeSat as you scroll. `anchor` is the name of a
-// part in the 3D model and `side`/`vside` say which way the label sticks out, so only change the
-// title and text.
+// Labels that follow parts of the 3D rocket and CubeSat as you scroll on /projects.
 export const storyLabels = [
   {
     anchor: 'rocket-nose',
@@ -14,143 +12,140 @@ export const storyLabels = [
   {
     anchor: 'rocket-chute',
     title: 'Parachutes',
-    text: 'So it lands instead of lawn-darting',
+    text: 'Drogue at apogee, main at 457 m',
     side: 'down',
     vside: 'right'
   },
   {
     anchor: 'rocket-avionics',
     title: 'Av bay',
-    text: 'The brains, sensors and radio',
+    text: 'STM32 flight computer, sensors and LoRa radio',
     side: 'up',
     vside: 'right'
   },
   {
     anchor: 'rocket-fins',
     title: 'Fins',
-    text: 'Keep the pointy end pointing up',
+    text: 'Swept composite fins with epoxy fillets',
     side: 'down',
     vside: 'right'
   },
   {
     anchor: 'rocket-motor',
     title: 'Solid motor',
-    text: 'All the fire and thunder',
+    text: 'Commercial N-class reload motor',
     side: 'up',
     vside: 'left'
   },
   {
     anchor: 'sat-wing',
     title: 'Solar panels',
-    text: 'Soaks up the sun',
+    text: 'Hinged deployable arrays',
     side: 'down',
     vside: 'right'
   },
   {
     anchor: 'sat-antenna',
     title: 'UHF antennas',
-    text: 'How it phones home',
+    text: 'Four spring-deployed tape antennas',
     side: 'up',
     vside: 'left'
   },
   {
     anchor: 'sat-payload',
     title: 'Payload',
-    text: 'Our space-bound bio experiment',
+    text: 'Proposed biology experiment',
     side: 'down',
     vside: 'left'
   },
   {
     anchor: 'guelph',
     title: 'Guelph ground station',
-    text: 'Our radio reach from campus',
+    text: 'Campus radio horizon (~8 min passes)',
     side: 'down',
     vside: 'right'
   },
   {
     anchor: 'orbit-sat',
-    title: 'Our CubeSat',
-    text: 'Oversized so you can see it',
+    title: 'Proposed 3U CubeSat',
+    text: 'Drawn oversized for visibility',
     side: 'up',
     vside: 'left'
   }
 ]
 
-// Read out to screen readers while the rocket comes apart (sighted people get the labels above).
+// Accessible text equivalent for the rocket disassembly sequence.
 export const rocketParts = [
-  { name: 'Nose cone', text: 'slices through Mach 2 air' },
+  { name: 'Nose cone', text: 'Ogive composite nose cone with aluminium tip for Mach 2.2 flight.' },
   {
     name: 'Parachutes',
-    text: 'pop out below the nose cone so the rocket lands safely instead of lawn-darting'
+    text: 'Dual-deploy recovery: drogue chute at apogee and main chute at 457 m (1,500 ft).'
   },
   {
     name: 'Av bay',
-    text: 'the brains, sensors and LoRa radio tucked right below the parachute bay'
+    text: 'Custom STM32 flight computer, barometric and inertial sensors and LoRa telemetry radio.'
   },
-  { name: 'Fins', text: 'keep the pointy end pointing up' },
-  { name: 'Solid motor', text: 'brings all the fire and thunder' }
+  {
+    name: 'Fins',
+    text: 'Four swept composite fins with epoxy root fillets and 1515 rail buttons.'
+  },
+  {
+    name: 'Solid motor',
+    text: 'Commercial N-class solid reload motor retained in the aft booster.'
+  }
 ]
 
-// "What goes into a satellite". `key` links each one to its parts in the 3D cutaway (hover one
-// and its parts light up), so only change the title and text.
+// Subsystems highlighted on the 3D CubeSat cutaway.
 export const subsystems = [
   {
     key: 'power',
     title: 'Power',
-    text: 'Solar panels soak up sunlight to charge a battery pack, and the power board keeps every system alive even on the freezing night side of Earth'
+    text: 'Body-mounted and deployable solar panels charge a battery pack while the power board regulates voltage through sunlit and dark orbits.'
   },
   {
     key: 'attitude',
     title: 'Attitude control',
-    text: 'Sensors figure out which way it’s tumbling, then tiny spinning reaction wheels and magnetic coils steer it right back on target'
+    text: 'Onboard sensors determine orientation while miniature reaction wheels and magnetorquers keep the spacecraft pointed.'
   },
   {
     key: 'computer',
     title: 'Flight computer',
-    text: 'Mission control in a tiny box. It runs our flight software, checks in on every subsystem, and stashes data until the next pass over Guelph'
+    text: 'Runs flight software, checks subsystem health and stores payload telemetry until the next pass over Guelph.'
   },
   {
     key: 'radio',
     title: 'Radio',
-    text: 'A UHF transceiver and four springy tape antennas that unroll in orbit so we can beam commands up and pull science back down'
+    text: 'A UHF transceiver and four spring-deployed tape antennas handle command uplinks and science downlinks.'
   },
   {
     key: 'payload',
     title: 'Experiment',
-    text: 'A sealed biology based payload with its own sensors, wrapped in shiny gold insulation. This is the whole reason we’re flying!'
+    text: 'A sealed biology payload with dedicated sensors and thermal insulation, being finalised with University of Guelph faculty.'
   },
   {
     key: 'structure',
     title: 'Structure',
-    text: 'A machined aluminium 3U skeleton with rails that slide into the deployer, built to laugh off violent rocket vibrations on the ride up'
+    text: 'A machined aluminium 3U skeleton with deployer rails engineered for launch vibration loads.'
   },
   {
     key: 'thermal',
     title: 'Thermal',
-    text: 'Space swings from roasting to freezing every orbit, so tiny heaters and a radiator keep the electronics and bio payload right in their comfort zone'
+    text: 'Heaters, insulation and radiator surfaces keep electronics and biological samples within operating temperature.'
   },
   {
     key: 'ground',
     title: 'Ground station',
-    text: 'Our own roof-mounted antenna and tracking software right here in Guelph, following the satellite across the sky pass after pass'
+    text: 'A campus UHF antenna and tracking software in Guelph following overhead passes.'
   },
   {
     key: 'deorbit',
     title: 'Deorbit',
-    text: 'No space junk allowed! When the mission wraps up it has to burn up within 5 years, so we’re looking at a pop-out drag sail to slow it down'
+    text: 'A planned deployable drag sail so the spacecraft re-enters the atmosphere within five years after mission end.'
   }
 ]
 
-// Labels around the 3D CubeSat cutaway. `part` is the part in the model the line points at and
-// `key` is the subsystem above it belongs to, so only change the title and text.
 export const cutawayLabels = [
-  {
-    part: 'radio',
-    key: 'radio',
-    side: 'right',
-    title: 'Radio',
-    text: 'UHF radio and antenna deployer'
-  },
+  { part: 'radio', key: 'radio', side: 'right', title: 'Radio', text: 'UHF radio and deployer' },
   {
     part: 'power',
     key: 'power',
@@ -164,14 +159,14 @@ export const cutawayLabels = [
     key: 'payload',
     side: 'right',
     title: 'Payload bay',
-    text: 'The biology based experiment'
+    text: 'Biology experiment'
   },
   {
     part: 'deorbit',
     key: 'deorbit',
     side: 'right',
     title: 'Drag sail',
-    text: 'Folded up until the end'
+    text: 'Stowed until end of mission'
   },
   { part: 'computer', key: 'computer', side: 'left', title: 'Flight computer' },
   {
@@ -181,42 +176,42 @@ export const cutawayLabels = [
     title: 'Attitude control',
     text: 'Reaction wheels and torque rods'
   },
+  { part: 'thermal', key: 'thermal', side: 'left', title: 'Thermal', text: 'Heaters and radiator' },
   {
-    part: 'thermal',
-    key: 'thermal',
+    part: 'structure',
+    key: 'structure',
     side: 'left',
-    title: 'Thermal',
-    text: 'Heaters and a radiator'
-  },
-  { part: 'structure', key: 'structure', side: 'left', title: 'Structure', text: 'Rails and frame' }
+    title: 'Structure',
+    text: '3U rails and frame'
+  }
 ]
 
-// "Where we're at". Set `current: true` on the step we're on now and it gets highlighted.
+// Recorded CSA CUBICS proposal schedule (unconfirmed beyond proposal stage until CSA selection).
 export const timeline = [
   {
-    tag: 'Now',
+    tag: 'Proposal',
     when: 'Fall 2026',
-    text: 'Writing our proposal and rallying the CubeSat crew',
+    text: 'Writing our mission proposal and assembling the CubeSat subteam.',
     current: true
   },
   {
     tag: 'Deadline',
     when: 'November 19, 2026',
-    text: 'Hit submit and send our pitch off to the Canadian Space Agency'
+    text: 'Recorded submission deadline for the Canadian Space Agency CUBICS proposal.'
   },
   {
     tag: 'Decision',
-    when: 'Around March 2027',
-    text: 'Fingers crossed! The CSA usually lets teams know about 15 weeks after the deadline'
+    when: 'Expected March 2027',
+    text: 'The CSA typically notifies teams roughly 15 weeks after submission.'
   },
   {
-    tag: 'If we’re picked',
+    tag: 'If selected',
     when: 'Build and test',
-    text: 'Go time: we build, wire, shake-test, and qualify real flight hardware'
+    text: 'Fabricate, integrate, shake-test and qualify flight hardware.'
   },
   {
     tag: 'Launch',
     when: 'Into orbit',
-    text: 'The CSA hooks us up with a ride to space, and we fly the mission right from Guelph!'
+    text: 'CSA-arranged ride to orbit and mission operations from our campus ground station.'
   }
 ]

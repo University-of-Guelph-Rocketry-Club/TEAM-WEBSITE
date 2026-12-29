@@ -53,10 +53,10 @@ function braidTexture() {
 function plumeTexture() {
   return canvasTexture(8, 256, (ctx, w, h) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, h)
-    gradient.addColorStop(0, 'rgba(255,240,215,1)')
-    gradient.addColorStop(0.18, 'rgba(255,170,90,.75)')
-    gradient.addColorStop(0.6, 'rgba(150,120,255,.3)')
-    gradient.addColorStop(1, 'rgba(90,110,255,0)')
+    gradient.addColorStop(0, 'rgba(229,25,55,0.92)')
+    gradient.addColorStop(0.35, 'rgba(255,115,35,0.72)')
+    gradient.addColorStop(0.7, 'rgba(255,190,80,0.28)')
+    gradient.addColorStop(1, 'rgba(255,190,80,0)')
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, w, h)
   })
@@ -65,9 +65,9 @@ function plumeTexture() {
 function glowTexture() {
   return canvasTexture(128, 128, (ctx, w) => {
     const gradient = ctx.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2)
-    gradient.addColorStop(0, 'rgba(255,236,200,1)')
-    gradient.addColorStop(0.3, 'rgba(255,150,70,.6)')
-    gradient.addColorStop(1, 'rgba(255,90,30,0)')
+    gradient.addColorStop(0, 'rgba(255,180,60,0.85)')
+    gradient.addColorStop(0.4, 'rgba(229,25,55,0.45)')
+    gradient.addColorStop(1, 'rgba(229,25,55,0)')
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, w, w)
   })
@@ -541,35 +541,35 @@ export function createStoryEngine() {
   const plume = new THREE.Group()
   plume.position.y = exitY
   stand.add(plume)
-  const additive = (color, map, opacity = 1) =>
+  const plumeMat = (color, map, opacity = 1) =>
     new THREE.MeshBasicMaterial({
       color,
       map,
       transparent: true,
       opacity,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       side: THREE.DoubleSide
     })
   const plumeMap = plumeTexture()
   const envelope = mesh(
     new THREE.CylinderGeometry(38, 70, 640, 40, 1, true),
-    additive('#ffffff', plumeMap, 0.7),
+    plumeMat('#ffffff', plumeMap, 0.7),
     plume,
     [0, -320, 0]
   )
   const core = mesh(
     new THREE.CylinderGeometry(30, 46, 420, 32, 1, true),
-    additive('#ffd9a8', plumeMap, 0.9),
+    plumeMat('#ffd9a8', plumeMap, 0.9),
     plume,
     [0, -210, 0]
   )
   const diamonds = []
   const diamond = new THREE.OctahedronGeometry(1, 0)
   for (let i = 0; i < 5; i++) {
-    const node = mesh(diamond, additive('#fff1d0', null, 1), plume, [0, -64 - i * 82, 0])
+    const node = mesh(diamond, plumeMat('#fff0c4', null, 1), plume, [0, -64 - i * 82, 0])
     node.scale.set(20 - i * 2, 30, 20 - i * 2)
-    const halo = mesh(diamond, additive('#ff9a5a', null, 0.5), node)
+    const halo = mesh(diamond, plumeMat('#e51937', null, 0.5), node)
     halo.scale.set(1.6, 1.35, 1.6)
     diamonds.push(node)
   }
@@ -578,7 +578,7 @@ export function createStoryEngine() {
       map: glowTexture(),
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending
+      blending: THREE.NormalBlending
     })
   )
   glow.scale.set(260, 260, 1)
